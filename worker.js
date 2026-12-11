@@ -592,8 +592,7 @@ Join kore niche **Verify** button-e click koro:`,
 ` +
                         `🎮 **Available 12 Games:**
 ` +
-                        GAMES_LIST.map(g => `• ${g.title}`).join("
-") +
+                        GAMES_LIST.map(g => `• ${g.title}`).join("\n") +
                         `
 
 🏆 Prottek match win korle **+1 Point** pabe!`,
@@ -615,8 +614,7 @@ Join kore niche **Verify** button-e click koro:`,
             const uname = u.username ? `@${u.username}` : u.name;
             const favGame = u.gameWins ? Object.entries(u.gameWins).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Multi-Game" : "Multi-Game";
             return `${medal} **${uname}** — **${u.totalWins} Pts** _(${favGame})_`;
-          }).join("
-")
+          }).join("\n")
         : "Ekhono keu match jitenni! Prothom match jite #1 hou!";
 
       results.push({
@@ -760,8 +758,7 @@ Nicher je kono game-e click korle ekhanei start hobe:`,
               const uname = u.username ? `@${u.username}` : u.name;
               const favGame = u.gameWins ? Object.entries(u.gameWins).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Multi-Game" : "Multi-Game";
               return `${medal} **${uname}** — **${u.totalWins} Pts** _(${favGame})_`;
-            }).join("
-")
+            }).join("\n")
           : "Ekhono keu match jitenni! Prothom match jite #1 hou!";
 
         const payload = {
