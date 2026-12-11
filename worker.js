@@ -667,7 +667,7 @@ export default {
     }
 
     // ========================================================================
-    // 2. INLINE QUERY HANDLER
+    // 2. INLINE QUERY HANDLER (@vote style top bar + All 13 Games)
     // ========================================================================
     if (update.inline_query) {
       const iq = update.inline_query;
@@ -676,84 +676,59 @@ export default {
 
       const access = await verifyUserAccess(env, user);
       if (!access.ok) {
-        const missingNames = access.missing.map(c => c.username).join(", ");
         await tg("answerInlineQuery", {
           inline_query_id: iq.id,
           results: [{
             type: "article",
             id: "locked",
-            title: "🔒 Bot Start + Force Join Required!",
-            description: !access.started ? "Start @amane_ai_bot first!" : `Remaining to join: ${missingNames}`,
+            title: "🔒 Bot Start + Channel Join Required!",
+            description: "Tap here to unlock all 13 games",
             input_message_content: {
-              message_text: `🔒 **Unlock All 13 Games:**\nStart the bot first and join the remaining channel(s) below:`,
+              message_text: "🔒 **Unlock All 13 Games:**\nStart @amane_ai_bot first and join the required channels below:",
               parse_mode: "Markdown"
             },
             reply_markup: buildDynamicForceJoinKeyboard(access)
           }],
+          button: {
+            text: "🔒 Unlock Bot & Join Channels",
+            start_parameter: "verify"
+          },
           cache_time: 0
         });
         return new Response("OK");
       }
 
-      const channels = await doCall(env, "/channels/get");
-      const chNames = channels.map(c => c.username).join(" | ");
       const results = [];
 
-      // Card 1: Help Menu (Shows Owner @amane_loyal_me)
-      results.push({
-        type: "article",
-        id: "menu_help",
-        title: "📘 HELP MENU & OWNER INFO",
-        description: "Tap to view all 13 games, rules & Owner info",
-        input_message_content: {
-          message_text: `📘 **AMANE GAME HUB — HELP MENU**\n` +
-                        `━━━━━━━━━━━━━━━━━━\n` +
-                        `👑 **Owner:** ${OWNER_USERNAME}\n` +
-                        `📢 **Channels:** ${chNames}\n\n` +
-                        `🎮 **Available 13 Games:**\n` +
-                        GAMES_LIST.map(g => `• ${g.title}`).join("\n") +
-                        `\n\n🏆 Win any match to earn **+1 Point**!`,
-          parse_mode: "Markdown"
-        },
-        reply_markup: {
-          inline_keyboard: [
-            [btn("🎮 Select Any Game (13 Games)", "open_games_help", "success")],
-            [btn("🏆 Top Ranking", "show_rankings", "primary"), btn("👑 Owner: @amane_loyal_me", "show_owner_info", "danger")]
-          ]
+      // Card 1: Interactive All-Games Selector (Opens all 13 games inline on click)
+      const gridKb = [];
+      for (let i = 0; i < GAMES_LIST.length; i += 2) {
+        const row = [{ text: GAMES_LIST[i].title, callback_data: `launch:${GAMES_LIST[i].id}` }];
+        if (GAMES_LIST[i+1]) {
+          row.push({ text: GAMES_LIST[i+1].title, callback_data: `launch:${GAMES_LIST[i+1].id}` });
         }
-      });
-
-      // Card 2: Top Ranking Leaderboard
-      const topUsers = await doCall(env, "/rankings");
-      const rankText = topUsers.length
-        ? topUsers.map((u, idx) => {
-            const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx+1}`));
-            const uname = u.username ? `@${u.username}` : u.name;
-            const favGame = u.gameWins ? Object.entries(u.gameWins).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Multi-Game" : "Multi-Game";
-            return `${medal} **${uname}** — **${u.totalWins} Pts** _(${favGame})_`;
-          }).join("\n")
-        : "No winners yet! Win your first match to claim #1!";
+        gridKb.push(row);
+      }
+      gridKb.push([{ text: "🏆 Top Ranking", callback_data: "show_rankings" }, { text: "📘 Help & Owner", callback_data: "show_owner_info" }]);
 
       results.push({
         type: "article",
-        id: "menu_rank",
-        title: "🏆 TOP RANKING LEADERBOARD",
-        description: "View top players, points & best games!",
+        id: "all_games_hub",
+        title: "🎮 ALL GAMES MENU (13 GAMES)",
+        description: "Tap to open all 13 games right inside this chat!",
         input_message_content: {
-          message_text: `🏆 **TOP RANKING LEADERBOARD**\n━━━━━━━━━━━━━━━━━━\n${rankText}\n\n👑 Owner: ${OWNER_USERNAME}`,
+          message_text: "🎮 **AMANE GAME HUB — SELECT ANY GAME**\n━━━━━━━━━━━━━━━━━━\nTap any game below to start playing immediately:",
           parse_mode: "Markdown"
         },
-        reply_markup: {
-          inline_keyboard: [[btn("🔄 Refresh Ranking", "show_rankings", "primary")]]
-        }
+        reply_markup: { inline_keyboard: gridKb }
       });
 
-      // Cards 3..15: All 13 Games (Clean UI, no owner shown during gameplay)
-      const filteredGames = q
+      // Cards 2..14: Direct Individual Games
+      const filtered = q
         ? GAMES_LIST.filter(g => g.title.toLowerCase().includes(q) || g.id.includes(q))
         : GAMES_LIST;
 
-      for (const g of (filteredGames.length ? filteredGames : GAMES_LIST)) {
+      for (const g of (filtered.length ? filtered : GAMES_LIST)) {
         const msgData = createGameMessage(g.id, user);
         results.push({
           type: "article",
@@ -768,12 +743,36 @@ export default {
         });
       }
 
+      // Top Ranking Card
+      const topUsers = await doCall(env, "/rankings");
+      const rankText = topUsers.length
+        ? topUsers.map((u, idx) => {
+            const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx+1}`));
+            const uname = u.username ? `@${u.username}` : u.name;
+            return `${medal} **${uname}** — **${u.totalWins} Pts**`;
+          }).join("\n")
+        : "No winners yet! Win a match to claim #1!";
+
+      results.push({
+        type: "article",
+        id: "menu_rank",
+        title: "🏆 TOP RANKING LEADERBOARD",
+        description: "View top players & points",
+        input_message_content: {
+          message_text: `🏆 **TOP RANKING LEADERBOARD**\n━━━━━━━━━━━━━━━━━━\n${rankText}\n\n👑 Owner: ${OWNER_USERNAME}`,
+          parse_mode: "Markdown"
+        },
+        reply_markup: { inline_keyboard: [[{ text: "🔄 Refresh", callback_data: "show_rankings" }]] }
+      });
+
       await tg("answerInlineQuery", {
         inline_query_id: iq.id,
         results: results.slice(0, 15),
-        cache_time: 0,
-        switch_pm_text: "📘 Help & Open All 13 Games Menu",
-        switch_pm_parameter: "help"
+        button: {
+          text: "🎮 All Games (13 Games & Help)",
+          start_parameter: "help"
+        },
+        cache_time: 0
       });
       return new Response("OK");
     }
