@@ -799,10 +799,7 @@ ${rankText}
         await doCall(env, "/state/put", { key: "owner_broadcast", val: "WAITING" });
         await tg("sendMessage", {
           chat_id: call.message.chat.id,
-          text: "📣 **OWNER BROADCAST MODE**
-
-Ebar tumi je kono **Text, Photo, Video, Voice, ba Sticker** pathao—seta sob users-er kache chole jabe!
-Cancel korte `/cancel` likho.",
+          text: "📣 **OWNER BROADCAST MODE**\n\nEbar tumi je kono **Text, Photo, Video, Voice, ba Sticker** pathao—seta sob users-er kache chole jabe!\nCancel korte `/cancel` likho.",
           parse_mode: "Markdown"
         });
         await tg("answerCallbackQuery", { callback_query_id: call.id });
