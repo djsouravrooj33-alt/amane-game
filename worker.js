@@ -1,7 +1,7 @@
 // ============================================================================
-// AMANE ULTIMATE 12-GAME TELEGRAM INLINE & DM BOT (CLOUDFLARE WORKERS + DO)
+// AMANE ULTIMATE 13-GAME TELEGRAM INLINE & DM BOT (CLOUDFLARE WORKERS + DO)
 // Owner: @amane_loyal_me | ID: 8145485145
-// Channels: @amane_friends, @amanefriends, @amane_friends_backup
+// Full English UI, Dynamic Force-Join Channels, 2-Mode Truth or Dare (100+ Qs)
 // ============================================================================
 
 const BOT_TOKEN = "9168302365:AAEsVPldNefhdZ1s8JVJ6RvFRXVVoaUEH1I";
@@ -10,16 +10,137 @@ const OWNER_ID = 8145485145;
 const OWNER_USERNAME = "@amane_loyal_me";
 const API_URL = `https://api.telegram.org/bot${BOT_TOKEN}`;
 
-const REQUIRED_CHANNELS = [
-  { username: "@amane_friends", url: "https://t.me/amane_friends", label: "📢 Join @amane_friends" },
-  { username: "@amanefriends", url: "https://t.me/amanefriends", label: "📢 Join @amanefriends" },
-  { username: "@amane_friends_backup", url: "https://t.me/amane_friends_backup", label: "🛡️ Join Backup Channel" }
+const DEFAULT_CHANNELS = [
+  { username: "@amane_friends", url: "https://t.me/amane_friends", title: "@amane_friends" },
+  { username: "@amanefriends", url: "https://t.me/amanefriends", title: "@amanefriends" },
+  { username: "@amane_friends_backup", url: "https://t.me/amane_friends_backup", title: "@amane_friends_backup" }
 ];
 
-// Telegram Bot API 9.4+ Inline Keyboard Button Styles (danger=red, primary=blue, success=green)
+// ============================================================================
+// 110+ TRUTH & DARE QUESTIONS BANK (ENGLISH)
+// ============================================================================
+const TRUTHS = [
+  "Who is your current crush?",
+  "What is the biggest lie you have ever told?",
+  "Who do you text the most on Telegram?",
+  "What is your most embarrassing childhood memory?",
+  "Have you ever ghosted someone? Why?",
+  "What is one secret you have never told your best friend?",
+  "Who in this chat/group do you trust the most?",
+  "What is the weirdest dream you have ever had?",
+  "Have you ever stalked someone's profile for hours?",
+  "What is your biggest fear in life?",
+  "Have you ever cheated in an exam?",
+  "What is the most childish thing you still do?",
+  "Who was your very first crush?",
+  "What is the worst gift you have ever received?",
+  "Have you ever pretended to be sick to skip school or work?",
+  "What is one habit you wish you could break?",
+  "If you could erase one past mistake, what would it be?",
+  "Have you ever read someone else's private messages?",
+  "What is the most expensive thing you ever broke?",
+  "Who is the last person you searched for on social media?",
+  "Have you ever blamed someone else for something you did?",
+  "What is your guilty pleasure song or movie?",
+  "Have you ever fallen asleep during a call or class?",
+  "What is the strangest food combination you secretly enjoy?",
+  "Have you ever lied about your age?",
+  "Who is the funniest person you know?",
+  "What is one thing you are scared to try?",
+  "Have you ever cried watching a movie? Which one?",
+  "What is the longest you have gone without showering?",
+  "Have you ever sent a screenshot to the wrong person?",
+  "What is your biggest insecurity?",
+  "If you could swap lives with anyone for a day, who would it be?",
+  "Have you ever had a crush on a teacher or boss?",
+  "What is the worst trouble you ever got into at home?",
+  "Have you ever kept a secret that was hard to hold?",
+  "What is your most used emoji right now?",
+  "Have you ever laughed at a moment when you were supposed to be serious?",
+  "What is one thing on your bucket list?",
+  "Have you ever forgotten a close friend's birthday?",
+  "What is the boldest thing you have ever done?",
+  "Have you ever snooped through someone's phone?",
+  "What is a rumor you heard about yourself that was true?",
+  "Who do you call first when you are in trouble?",
+  "What is the worst advice you ever gave someone?",
+  "Have you ever faked liking a gift?",
+  "What is your biggest pet peeve?",
+  "Have you ever been caught talking to yourself?",
+  "What is the most awkward date or hangout you ever had?",
+  "If you won 1 Crore today, what is the first thing you would buy?",
+  "What is one thing you would never do even for 10 Lakhs?",
+  "Have you ever accidentally liked an old photo while stalking?",
+  "Who is the most dramatic person you know?",
+  "What is your worst habit when you are angry?",
+  "Have you ever lied to get out of hanging out with friends?",
+  "What is the most spontaneous thing you have ever done?"
+];
+
+const DARES = [
+  "Send the 5th photo from your phone gallery right now!",
+  "Type 'I surrender, you are the boss!' in this chat.",
+  "Send a 5-second voice note singing your favorite song!",
+  "Change your Telegram bio to 'I lost a Dare!' for 1 hour.",
+  "Send the most embarrassing selfie you have on your phone.",
+  "Text your best friend 'I have a huge secret to tell you' and screenshot the reply!",
+  "Send a voice note doing your best evil villain laugh!",
+  "Write a 4-line poem praising the other player right now.",
+  "Use only emojis to reply for the next 3 minutes!",
+  "Send a screenshot of your recent emoji keyboard.",
+  "Say the alphabet backwards in a voice note!",
+  "Send a random sticker and explain why it describes your life.",
+  "Tell a genuinely bad joke and act like it is hilarious.",
+  "Send a voice note speaking in a robot voice for 10 seconds.",
+  "Compliment the opponent in 3 different ways right now.",
+  "Share your current phone battery percentage and screen time!",
+  "Send the last meme saved on your phone.",
+  "Type a message with your eyes closed without fixing typos!",
+  "Send a voice note imitating a famous movie dialogue.",
+  "Confess your favorite snack and describe it dramatically.",
+  "Drop a heart emoji on the opponent's last 3 messages.",
+  "Send a photo of whatever is directly in front of you right now.",
+  "Write 'I am a certified potato' 5 times in a row.",
+  "Send a voice note whistling a tune!",
+  "Share the last song you listened to.",
+  "Pretend to be a news anchor and report what you ate today in a voice note.",
+  "Send your funniest sticker right now.",
+  "Call the opponent 'Your Majesty' for the rest of the game!",
+  "Do 10 pushups right now and send a voice note out of breath!",
+  "Type your full name using only your nose!",
+  "Send a screenshot of your home screen wallpaper.",
+  "Share the weirdest nickname anyone has ever called you.",
+  "Send a voice note saying 'I love homework' with full enthusiasm.",
+  "Make up a brand new word and define it in the chat.",
+  "Send the 3rd video from your gallery (or a funny GIF)!",
+  "Rate the opponent's profile picture out of 10 with honest commentary.",
+  "Send a voice note meowing like a cat 3 times.",
+  "Write a dramatic movie trailer intro about your day.",
+  "Send a GIF that represents your current mood.",
+  "Promise to treat the winner next time you meet!",
+  "Send a voice note counting from 1 to 20 as fast as possible.",
+  "Type a sentence without using the letter 'E'!",
+  "Send a selfie making the funniest face possible.",
+  "Share your most unpopular opinion in the chat.",
+  "Send a voice note whispering a random secret.",
+  "Change your profile name temporarily to 'Game Loser' for 10 minutes.",
+  "Send a sticker that looks like the opponent.",
+  "Describe your crush using only 3 emojis.",
+  "Send a voice note cheering loudly like a stadium crowd!",
+  "Let the opponent pick your next Telegram status message!",
+  "Send the oldest photo you can find in your gallery.",
+  "Write a fake apology letter for stealing someone's snacks.",
+  "Send a voice note saying a tongue twister 3 times fast!",
+  "Drop a funny pickup line in the chat right now.",
+  "Admit defeat and crown the opponent as the Champion!"
+];
+
+// ============================================================================
+// TELEGRAM API HELPERS & COLORFUL INLINE BUTTONS
+// ============================================================================
 function btn(text, data, style = null) {
   const b = { text, callback_data: data };
-  if (style) b.style = style; // "danger" | "primary" | "success"
+  if (style) b.style = style; // "danger" (red) | "primary" (blue) | "success" (green)
   return b;
 }
 
@@ -38,8 +159,13 @@ async function tg(method, payload) {
   return res.json();
 }
 
+function formatTag(u) {
+  if (!u) return "Player";
+  return u.username ? `@${u.username}` : u.first_name;
+}
+
 // ============================================================================
-// DURABLE OBJECT: STORES USERS, POINTS, RANKINGS & ACTIVE INLINE GAMES
+// DURABLE OBJECT: USERS, RANKINGS, CHANNELS & MATCH STATES
 // ============================================================================
 export class GameHubDO {
   constructor(state, env) {
@@ -51,7 +177,6 @@ export class GameHubDO {
     const url = new URL(request.url);
     const body = request.method === "POST" ? await request.json() : {};
 
-    // 1. Register / Update User
     if (url.pathname === "/user/register") {
       let users = (await this.state.storage.get("users")) || {};
       const { id, name, username, started } = body;
@@ -64,19 +189,16 @@ export class GameHubDO {
       return Response.json(existing);
     }
 
-    // 2. Get User
     if (url.pathname === "/user/get") {
       const users = (await this.state.storage.get("users")) || {};
       return Response.json(users[body.id] || null);
     }
 
-    // 3. Get All Users (For Broadcast & Stats)
     if (url.pathname === "/users/all") {
       const users = (await this.state.storage.get("users")) || {};
       return Response.json(Object.values(users));
     }
 
-    // 4. Add Win Point (+1 Point per Match Win)
     if (url.pathname === "/user/win") {
       let users = (await this.state.storage.get("users")) || {};
       const { id, name, username, gameName } = body;
@@ -91,7 +213,6 @@ export class GameHubDO {
       return Response.json(u);
     }
 
-    // 5. Top Rankings (Overall + Per Game)
     if (url.pathname === "/rankings") {
       const users = (await this.state.storage.get("users")) || {};
       const list = Object.values(users).filter(u => (u.totalWins || 0) > 0);
@@ -99,7 +220,32 @@ export class GameHubDO {
       return Response.json(list.slice(0, 15));
     }
 
-    // 6. Owner Broadcast State
+    if (url.pathname === "/channels/get") {
+      let channels = await this.state.storage.get("force_channels");
+      if (!channels) {
+        channels = DEFAULT_CHANNELS;
+        await this.state.storage.put("force_channels", channels);
+      }
+      return Response.json(channels);
+    }
+
+    if (url.pathname === "/channels/add") {
+      let channels = (await this.state.storage.get("force_channels")) || DEFAULT_CHANNELS;
+      const exists = channels.some(c => c.username.toLowerCase() === body.username.toLowerCase());
+      if (!exists) {
+        channels.push({ username: body.username, url: body.url, title: body.title || body.username });
+        await this.state.storage.put("force_channels", channels);
+      }
+      return Response.json({ ok: true, channels });
+    }
+
+    if (url.pathname === "/channels/remove") {
+      let channels = (await this.state.storage.get("force_channels")) || DEFAULT_CHANNELS;
+      channels = channels.filter(c => c.username.toLowerCase() !== body.username.toLowerCase());
+      await this.state.storage.put("force_channels", channels);
+      return Response.json({ ok: true, channels });
+    }
+
     if (url.pathname === "/state/get") {
       const val = await this.state.storage.get(body.key);
       return Response.json({ val: val || null });
@@ -129,41 +275,46 @@ async function doCall(env, path, data = {}) {
 }
 
 // ============================================================================
-// FORCE JOIN + BOT START VERIFICATION
+// SMART FORCE-JOIN VERIFICATION (SHOWS ONLY UNJOINED CHANNELS)
 // ============================================================================
 async function verifyUserAccess(env, user) {
+  if (user.id === OWNER_ID) return { ok: true, missing: [], started: true };
+
   const userData = await doCall(env, "/user/get", { id: user.id });
-  if (!userData || !userData.started) {
-    return { ok: false, reason: "NOT_STARTED" };
-  }
-  for (const ch of REQUIRED_CHANNELS) {
+  const started = Boolean(userData && userData.started);
+  const channels = await doCall(env, "/channels/get");
+
+  const missing = [];
+  for (const ch of channels) {
     try {
       const res = await tg("getChatMember", { chat_id: ch.username, user_id: user.id });
       const status = res?.result?.status;
       if (!res.ok || ["left", "kicked", "restricted"].includes(status)) {
-        return { ok: false, reason: "NOT_JOINED", missing: ch.username };
+        missing.push(ch);
       }
     } catch (e) {
-      return { ok: false, reason: "NOT_JOINED", missing: ch.username };
+      missing.push(ch);
     }
   }
-  return { ok: true };
+
+  return { ok: started && missing.length === 0, started, missing };
 }
 
-function forceJoinKeyboard() {
-  return {
-    inline_keyboard: [
-      [urlBtn("🤖 1. Start Bot First", `https://t.me/${BOT_USERNAME}?start=verify`, "success")],
-      [urlBtn("📢 2. Join @amane_friends", "https://t.me/amane_friends", "primary")],
-      [urlBtn("📢 3. Join @amanefriends", "https://t.me/amanefriends", "primary")],
-      [urlBtn("🛡️ 4. Join @amane_friends_backup", "https://t.me/amane_friends_backup", "danger")],
-      [btn("✅ Verify & Unlock Games", "verify_access", "success")]
-    ]
-  };
+function buildDynamicForceJoinKeyboard(access) {
+  const rows = [];
+  if (!access.started) {
+    rows.push([urlBtn("🤖 Start Bot First", `https://t.me/${BOT_USERNAME}?start=verify`, "success")]);
+  }
+  access.missing.forEach((ch, idx) => {
+    const style = idx % 2 === 0 ? "primary" : "danger";
+    rows.push([urlBtn(`📢 Join ${ch.title || ch.username}`, ch.url, style)]);
+  });
+  rows.push([btn("✅ Verify & Unlock", "verify_access", "success")]);
+  return { inline_keyboard: rows };
 }
 
 // ============================================================================
-// WIN HANDLER: +1 POINT IN DO + CONGRATULATIONS DM FROM BOT
+// WIN HANDLER (+1 POINT IN DO & CONGRATULATIONS DM)
 // ============================================================================
 async function awardWin(env, user, gameTitle) {
   if (!user || !user.id) return;
@@ -173,43 +324,37 @@ async function awardWin(env, user, gameTitle) {
     username: user.username || "",
     gameName: gameTitle
   });
-  const tag = user.username ? `@${user.username}` : user.first_name;
+  const tag = formatTag(user);
   await tg("sendMessage", {
     chat_id: user.id,
-    text: `🎉 **CONGRATULATIONS ${tag}!** 🏆
-
-` +
-          `Tumi **${gameTitle}** match-e jitecho!
-` +
-          `➕ **+1 Point** tomar account-e add hoyeche.
-` +
-          `🏅 Total Points: **${updated.totalWins}**
-
-` +
-          `🔥 Aro khelte je kono DM-e \`@${BOT_USERNAME}\` likho!`,
+    text: `🎉 **CONGRATULATIONS ${tag}!** 🏆\n\n` +
+          `You won the **${gameTitle}** match!\n` +
+          `➕ **+1 Point** has been added to your account.\n` +
+          `🏅 Total Points: **${updated.totalWins}**\n\n` +
+          `🔥 Type \`@${BOT_USERNAME}\` in any DM or group to play more!`,
     parse_mode: "Markdown"
   });
 }
 
 // ============================================================================
-// 12 MINI-GAMES CATALOG & ENGINE
+// 13 MINI-GAMES CATALOG & INITIALIZERS (ALL ENGLISH)
 // ============================================================================
 const GAMES_LIST = [
-  { id: "ttt_ai", title: "1️⃣ Tic-Tac-Toe (vs AI)", desc: "3x3 Classic Neon XO vs Computer", mode: "solo" },
-  { id: "ttt_pvp", title: "2️⃣ Tic-Tac-Toe (1v1)", desc: "3x3 Friend vs Friend Duel", mode: "pvp" },
-  { id: "rps_pvp", title: "3️⃣ Rock Paper Scissors (1v1)", desc: "Secret Move ✊✋✌️ Duel", mode: "pvp" },
-  { id: "mines_pvp", title: "4️⃣ Diamond Mines 5x5 (1v1)", desc: "Find 💎 Avoid 💣 Bombs!", mode: "pvp" },
-  { id: "c4_pvp", title: "5️⃣ Connect 4 (1v1)", desc: "🔴 vs 🟡 4-in-a-Row Grid", mode: "pvp" },
-  { id: "guess_pvp", title: "6️⃣ Number Duel 1-50 (1v1)", desc: "Guess Secret Number Faster", mode: "pvp" },
-  { id: "dice_pvp", title: "7️⃣ Lucky Dice Battle (1v1)", desc: "🎲 Roll & Beat Opponent Score", mode: "pvp" },
-  { id: "math_pvp", title: "8️⃣ Fast Math Duel (1v1)", desc: "⚡ Solve Equation First!", mode: "pvp" },
-  { id: "flip_pvp", title: "9️⃣ Coin Flip Prediction (1v1)", desc: "🪙 Heads vs Tails Clash", mode: "pvp" },
-  { id: "tod_pvp", title: "🔟 Truth or Dare Spinner (1v1)", desc: "🎡 Spin Bottle & Complete Task", mode: "pvp" },
-  { id: "hl_solo", title: "1️⃣1️⃣ High-Low Card (vs AI)", desc: "🃏 Predict Next Card Higher/Lower", mode: "solo" },
-  { id: "penalty_pvp", title: "1️⃣2️⃣ Penalty Shootout (1v1)", desc: "⚽ Striker vs Goalkeeper", mode: "pvp" }
+  { id: "ttt_ai", title: "1️⃣ Tic-Tac-Toe (vs AI)", desc: "3x3 Classic XO vs Computer" },
+  { id: "ttt_pvp", title: "2️⃣ Tic-Tac-Toe (1v1)", desc: "3x3 Friend vs Friend Duel" },
+  { id: "tod_group", title: "3️⃣ Truth or Dare (Multiplayer)", desc: "1-Min Join Lobby + Round-by-Round Turns" },
+  { id: "tod_bot", title: "4️⃣ Truth or Dare (vs Bot)", desc: "100+ Questions Auto-Mode with Bot" },
+  { id: "rps_pvp", title: "5️⃣ Rock Paper Scissors (1v1)", desc: "Secret Move ✊✋✌️ Clash" },
+  { id: "mines_pvp", title: "6️⃣ Diamond Mines 5x5 (1v1)", desc: "Find 💎 Avoid 💣 Bombs!" },
+  { id: "c4_pvp", title: "7️⃣ Connect 4 (1v1)", desc: "🔴 vs 🟡 4-in-a-Row Grid" },
+  { id: "guess_pvp", title: "8️⃣ Number Duel 1-50 (1v1)", desc: "Guess Closer to the Secret Number" },
+  { id: "dice_pvp", title: "9️⃣ Lucky Dice Battle (1v1)", desc: "🎲 Roll & Beat Opponent Score" },
+  { id: "math_pvp", title: "🔟 Fast Math Duel (1v1)", desc: "⚡ Solve the Equation First!" },
+  { id: "flip_pvp", title: "1️⃣1️⃣ Coin Flip Clash (1v1)", desc: "🪙 Heads vs Tails Prediction" },
+  { id: "hl_solo", title: "1️⃣2️⃣ High-Low Card (vs AI)", desc: "🃏 Predict Next Card Higher/Lower" },
+  { id: "penalty_pvp", title: "1️⃣3️⃣ Penalty Shootout (1v1)", desc: "⚽ Striker vs Goalkeeper" }
 ];
 
-// --- HELPER: TIC TAC TOE ---
 const TTT_WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function tttWinner(b) {
   for (const [a,c,d] of TTT_WINS) if (b[a] !== " " && b[a] === b[c] && b[c] === b[d]) return b[a];
@@ -238,34 +383,48 @@ function tttKb(b, prefix, over=false) {
   return { inline_keyboard: rows };
 }
 
-// --- CREATE INITIAL MESSAGE FOR ANY GAME ---
 function createGameMessage(gameId, user) {
   const uName = user.first_name;
+  const uTag = formatTag(user);
   switch (gameId) {
     case "ttt_ai":
       return {
-        text: `🎮 **TIC-TAC-TOE (vs AI)**
-❌ **${uName}**  🆚  ⭕ **AI Bot**
-
-👉 Tomar chal! Box-e click koro:`,
+        text: `🎮 **TIC-TAC-TOE (vs AI)**\n❌ **${uName}**  🆚  ⭕ **AI Bot**\n\n👉 Your turn! Tap a box below:`,
         reply_markup: tttKb(Array(9).fill(" "), "g_ttt_ai")
       };
     case "ttt_pvp":
       return {
-        text: `🎮 **TIC-TAC-TOE (1 vs 1)**
-❌ P1: **${uName}**
-⭕ P2: *Waiting...*
-
-👉 **${uName} (❌)**-er chal:`,
+        text: `🎮 **TIC-TAC-TOE (1 vs 1)**\n❌ P1: **${uName}**\n⭕ P2: *Waiting for opponent...*\n\n👉 **${uName} (❌)**'s turn:`,
         reply_markup: tttKb(Array(9).fill(" "), "g_ttt_pvp")
+      };
+    case "tod_group":
+      return {
+        text: `🎡 **TRUTH OR DARE — MULTIPLAYER LOBBY**\n` +
+              `⏱️ **Join Window:** 1 Minute (or Host can click Confirm)\n\n` +
+              `👥 **Joined Players (1):**\n1. ${uTag}\n\n` +
+              `👇 Click **Join Game** below to enter the round!`,
+        reply_markup: {
+          inline_keyboard: [
+            [btn("🙋‍♂️ Join Game", "g_todm:join", "primary")],
+            [btn("✅ Confirm & Start Round", "g_todm:confirm", "success")]
+          ]
+        }
+      };
+    case "tod_bot":
+      return {
+        text: `🤖 **TRUTH OR DARE — VS BOT (100+ QUESTIONS)**\n` +
+              `👤 Player: **${uTag}**  🆚  🤖 **Bot**\n\n` +
+              `👇 Choose **Truth**, **Dare**, or let the Bot pick randomly:`,
+        reply_markup: {
+          inline_keyboard: [
+            [btn("🔥 Truth", "g_todb:truth", "primary"), btn("⚡ Dare", "g_todb:dare", "danger")],
+            [btn("🎲 Random (Bot Picks)", "g_todb:rand", "success")]
+          ]
+        }
       };
     case "rps_pvp":
       return {
-        text: `✊✋✌️ **ROCK PAPER SCISSORS (1v1)**
-👤 P1: **${uName}** (⏳ Choosing...)
-👤 P2: *Waiting...*
-
-🔒 Secret Move — niche button click koro:`,
+        text: `✊✋✌️ **ROCK PAPER SCISSORS (1v1)**\n👤 P1: **${uName}** (⏳ Choosing...)\n👤 P2: *Waiting...*\n\n🔒 Secret Move — choose your weapon below:`,
         reply_markup: {
           inline_keyboard: [[
             btn("✊ Rock", "g_rps:R", "primary"),
@@ -282,38 +441,23 @@ function createGameMessage(gameId, user) {
         rows.push(row);
       }
       return {
-        text: `💣 **DIAMOND MINES 5x5 (1v1)**
-💎 P1: **${uName}** (0 💎)
-💎 P2: *Waiting...* (0 💎)
-
-👉 **${uName}** box khulo (3 💎 & 3 💣 lukano ache!):`,
+        text: `💣 **DIAMOND MINES 5x5 (1v1)**\n💎 P1: **${uName}** (0 💎)\n💎 P2: *Waiting...* (0 💎)\n\n👉 **${uName}** open a tile (3 💎 & 3 💣 hidden!):`,
         reply_markup: { inline_keyboard: rows }
       };
     }
     case "c4_pvp": {
-      const grid = Array(30).fill("⚪"); // 5 rows x 6 cols
-      const kb = [];
-      kb.push([0,1,2,3,4,5].map(c => btn(`⬇️${c+1}`, `g_c4:${c}`, "primary")));
-      for (let r=0; r<5; r++) {
-        kb.push(grid.slice(r*6, (r+1)*6).map(cell => btn(cell, "noop")));
-      }
+      const grid = Array(30).fill("⚪");
+      const kb = [[0,1,2,3,4,5].map(c => btn(`⬇️${c+1}`, `g_c4:${c}`, "primary"))];
+      for (let r=0; r<5; r++) kb.push(grid.slice(r*6, (r+1)*6).map(cell => btn(cell, "noop")));
       return {
-        text: `🔴🟡 **CONNECT 4 (1v1)**
-🔴 P1: **${uName}**
-🟡 P2: *Waiting...*
-
-👉 **${uName} (🔴)** column select koro:`,
+        text: `🔴🟡 **CONNECT 4 (1v1)**\n🔴 P1: **${uName}**\n🟡 P2: *Waiting...*\n\n👉 **${uName} (🔴)** select a column:`,
         reply_markup: { inline_keyboard: kb }
       };
     }
     case "guess_pvp": {
       const nums = [5, 12, 18, 25, 31, 37, 42, 49];
       return {
-        text: `🔢 **NUMBER DUEL 1-50 (1v1)**
-👤 P1: **${uName}**
-👤 P2: *Waiting...*
-
-🎯 Secret number-er sobcheye kache ke jabe? Ekta number choose koro:`,
+        text: `🔢 **NUMBER DUEL 1-50 (1v1)**\n👤 P1: **${uName}**\n👤 P2: *Waiting...*\n\n🎯 Who gets closer to the secret number? Pick one:`,
         reply_markup: {
           inline_keyboard: [
             nums.slice(0,4).map(n => btn(`${n}`, `g_guess:${n}`, "primary")),
@@ -324,14 +468,8 @@ function createGameMessage(gameId, user) {
     }
     case "dice_pvp":
       return {
-        text: `🎲 **LUCKY DICE BATTLE (1v1)**
-👤 P1: **${uName}** (⏳)
-👤 P2: *Waiting...* (⏳)
-
-🎲 Nicher button chepe Dice roll koro:`,
-        reply_markup: {
-          inline_keyboard: [[btn("🎲 Roll My Dice!", "g_dice:roll", "success")]]
-        }
+        text: `🎲 **LUCKY DICE BATTLE (1v1)**\n👤 P1: **${uName}** (⏳)\n👤 P2: *Waiting...* (⏳)\n\n🎲 Tap below to roll your dice:`,
+        reply_markup: { inline_keyboard: [[btn("🎲 Roll My Dice!", "g_dice:roll", "success")]] }
       };
     case "math_pvp": {
       const a = Math.floor(Math.random()*20)+10;
@@ -339,76 +477,55 @@ function createGameMessage(gameId, user) {
       const ans = a + b;
       const opts = [ans, ans+3, ans-2, ans+5].sort(() => Math.random()-0.5);
       return {
-        text: `⚡ **FAST MATH DUEL (1v1)**
-🏆 Je age thik answer click korbe sei jitbe!
-
-❓ Question: **${a} + ${b} = ?**`,
-        reply_markup: {
-          inline_keyboard: [opts.map(o => btn(`${o}`, `g_math:${o}:${ans}`, "primary"))]
-        }
+        text: `⚡ **FAST MATH DUEL (1v1)**\n🏆 First player to tap the right answer wins!\n\n❓ Solve: **${a} + ${b} = ?**`,
+        reply_markup: { inline_keyboard: [opts.map(o => btn(`${o}`, `g_math:${o}:${ans}`, "primary"))] }
       };
     }
     case "flip_pvp":
       return {
-        text: `🪙 **COIN FLIP CLASH (1v1)**
-👤 P1: **${uName}**
-👤 P2: *Waiting...*
-
-🪙 Heads naki Tails? Choose koro:`,
+        text: `🪙 **COIN FLIP CLASH (1v1)**\n👤 P1: **${uName}**\n👤 P2: *Waiting...*\n\n🪙 Heads or Tails? Make your call:`,
         reply_markup: {
-          inline_keyboard: [[
-            btn("👑 Heads", "g_flip:HEADS", "success"),
-            btn("🦅 Tails", "g_flip:TAILS", "danger")
-          ]]
-        }
-      };
-    case "tod_pvp":
-      return {
-        text: `🎡 **TRUTH OR DARE SPINNER (1v1)**
-👤 Host: **${uName}**
-
-🍾 Bottle spin korle Truth ba Dare task asbe!`,
-        reply_markup: {
-          inline_keyboard: [[
-            btn("🍾 Spin Bottle", "g_tod:spin", "primary"),
-            btn("✅ Task Done (+1 Pt)", "g_tod:done", "success")
-          ]]
+          inline_keyboard: [[btn("👑 Heads", "g_flip:HEADS", "success"), btn("🦅 Tails", "g_flip:TAILS", "danger")]]
         }
       };
     case "hl_solo": {
       const card = Math.floor(Math.random()*11)+2;
       return {
-        text: `🃏 **HIGH-LOW CARD (vs AI)**
-👤 Player: **${uName}** | Streak: **0/3**
-
-🎴 Current Card: **[ ${card} ]**
-Poroborti card ki etar cheye Boro (High) naki Choto (Low)?`,
+        text: `🃏 **HIGH-LOW CARD (vs AI)**\n👤 Player: **${uName}** | Streak: **0/3**\n\n🎴 Current Card: **[ ${card} ]**\nWill the next card be Higher or Lower?`,
         reply_markup: {
-          inline_keyboard: [[
-            btn("⬆️ Higher", `g_hl:H:${card}:0`, "success"),
-            btn("⬇️ Lower", `g_hl:L:${card}:0`, "danger")
-          ]]
+          inline_keyboard: [[btn("⬆️ Higher", `g_hl:H:${card}:0`, "success"), btn("⬇️ Lower", `g_hl:L:${card}:0`, "danger")]]
         }
       };
     }
     case "penalty_pvp":
       return {
-        text: `⚽ **PENALTY SHOOTOUT (1v1)**
-👟 Striker: **${uName}**
-🧤 Keeper: *Waiting...*
-
-🎯 Striker kon dike kick korbe?`,
+        text: `⚽ **PENALTY SHOOTOUT (1v1)**\n👟 Striker: **${uName}**\n🧤 Keeper: *Waiting...*\n\n🎯 Striker, choose where to shoot:`,
         reply_markup: {
-          inline_keyboard: [[
-            btn("⬅️ Left", "g_pen:L", "primary"),
-            btn("⬆️ Center", "g_pen:C", "success"),
-            btn("➡️ Right", "g_pen:R", "danger")
-          ]]
+          inline_keyboard: [[btn("⬅️ Left", "g_pen:L", "primary"), btn("⬆️ Center", "g_pen:C", "success"), btn("➡️ Right", "g_pen:R", "danger")]]
         }
       };
     default:
       return createGameMessage("ttt_pvp", user);
   }
+}
+
+function buildMainMenu(isOwner) {
+  const rows = [
+    [btn("🎮 Open All 13 Games (Inline)", "open_games_help", "success")],
+    [btn("🏆 Top Ranking Leaderboard", "show_rankings", "primary")],
+    [btn("👑 Owner & Bot Info", "show_owner_info", "danger")]
+  ];
+  if (isOwner) {
+    rows.push([
+      btn("➕ Add Channel", "owner_add_ch", "success"),
+      btn("🗑️ Remove Channel", "owner_rem_ch", "danger")
+    ]);
+    rows.push([
+      btn("📣 Broadcast", "owner_bc_start", "primary"),
+      btn("📊 User Stats", "owner_stats", "primary")
+    ]);
+  }
+  return { inline_keyboard: rows };
 }
 
 // ============================================================================
@@ -418,7 +535,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Setup Webhook
     if (url.pathname === "/setup") {
       const res = await tg("setWebhook", {
         url: `${url.origin}/webhook`,
@@ -428,21 +544,20 @@ export default {
     }
 
     if (request.method !== "POST") {
-      return new Response("Amane 12-Game Hub Worker Active!");
+      return new Response("Amane 13-Game Hub Worker Active!");
     }
 
     const update = await request.json();
 
     // ========================================================================
-    // 1. MESSAGE HANDLER (/start, /help, /admin, Owner Broadcast)
+    // 1. MESSAGE HANDLER (/start, /help, Owner Add Channel & Broadcast)
     // ========================================================================
     if (update.message) {
       const msg = update.message;
       const chatId = msg.chat.id;
       const user = msg.from;
-      const text = msg.text || "";
+      const text = (msg.text || "").trim();
 
-      // Register user in DO
       await doCall(env, "/user/register", {
         id: user.id,
         name: user.first_name,
@@ -450,16 +565,53 @@ export default {
         started: msg.chat.type === "private"
       });
 
-      // OWNER BROADCAST CAPTURE (Photo / Video / Voice / Text / Sticker)
+      // OWNER INPUT HANDLER (Add Channel Link OR Broadcast)
       if (user.id === OWNER_ID && msg.chat.type === "private") {
-        const bState = await doCall(env, "/state/get", { key: "owner_broadcast" });
-        if (bState.val === "WAITING") {
+        const ownerAction = (await doCall(env, "/state/get", { key: "owner_action" })).val;
+
+        if (ownerAction === "ADD_CHANNEL") {
           if (text === "/cancel") {
-            await doCall(env, "/state/put", { key: "owner_broadcast", val: null });
+            await doCall(env, "/state/put", { key: "owner_action", val: null });
+            await tg("sendMessage", { chat_id: chatId, text: "❌ Add channel cancelled." });
+            return new Response("OK");
+          }
+          let raw = text.replace("https://t.me/", "").replace("http://t.me/", "").replace("t.me/", "").split("/")[0].split("?")[0].trim();
+          if (!raw.startsWith("@")) raw = `@${raw}`;
+          const chUrl = `https://t.me/${raw.replace("@", "")}`;
+
+          const check = await tg("getChat", { chat_id: raw });
+          if (!check.ok) {
+            await tg("sendMessage", {
+              chat_id: chatId,
+              text: `⚠️ **Channel not found or Bot is not Admin!**\nPlease make @${BOT_USERNAME} an **Admin** in \`${raw}\` first, then send the link again (or type \`/cancel\`):`,
+              parse_mode: "Markdown"
+            });
+            return new Response("OK");
+          }
+
+          await doCall(env, "/channels/add", {
+            username: raw,
+            url: chUrl,
+            title: check.result.title || raw
+          });
+          await doCall(env, "/state/put", { key: "owner_action", val: null });
+
+          await tg("sendMessage", {
+            chat_id: chatId,
+            text: `✅ **Channel Auto-Added to Force Join!**\n\n📢 **Name:** ${check.result.title || raw}\n🔗 **Username:** ${raw}\n\nNew users must now join this channel to unlock games.`,
+            parse_mode: "Markdown",
+            reply_markup: buildMainMenu(true)
+          });
+          return new Response("OK");
+        }
+
+        if (ownerAction === "BROADCAST") {
+          if (text === "/cancel") {
+            await doCall(env, "/state/put", { key: "owner_action", val: null });
             await tg("sendMessage", { chat_id: chatId, text: "❌ Broadcast cancelled." });
             return new Response("OK");
           }
-          await doCall(env, "/state/put", { key: "owner_broadcast", val: null });
+          await doCall(env, "/state/put", { key: "owner_action", val: null });
           const allUsers = await doCall(env, "/users/all");
           let sent = 0;
           for (const u of allUsers) {
@@ -474,31 +626,24 @@ export default {
           }
           await tg("sendMessage", {
             chat_id: chatId,
-            text: `✅ **Broadcast Complete!**
-📨 Delivered to **${sent}** users.`,
+            text: `✅ **Broadcast Complete!**\n📨 Delivered to **${sent}** users.`,
             parse_mode: "Markdown"
           });
           return new Response("OK");
         }
       }
 
-      // Check Force Join + Bot Start
+      // SMART FORCE-JOIN CHECK
       const access = await verifyUserAccess(env, user);
-      if (!access.ok && !text.startsWith("/start")) {
+      if (!access.ok) {
+        const missingList = access.missing.map(c => `• ${c.username}`).join("\n");
         await tg("sendMessage", {
           chat_id: chatId,
-          text: `🔒 **ACCESS LOCKED!**
-
-Bot-er 12-ta game DM ba Group-e khelte hole age:
-1️⃣ Bot-ta Start koro
-2️⃣ Amader 3-te channel join koro:
-• @amane_friends
-• @amanefriends
-• @amane_friends_backup
-
-Join kore niche **Verify** button-e click koro:`,
+          text: `🔒 **ACCESS LOCKED — FORCE JOIN REQUIRED!**\n\n` +
+                `To play all 13 games in DMs or Groups, please join the remaining channel(s) below:\n${missingList}\n\n` +
+                `*(Channels you have already joined are hidden automatically)*`,
           parse_mode: "Markdown",
-          reply_markup: forceJoinKeyboard()
+          reply_markup: buildDynamicForceJoinKeyboard(access)
         });
         return new Response("OK");
       }
@@ -506,43 +651,23 @@ Join kore niche **Verify** button-e click koro:`,
       // /start or /help
       if (text.startsWith("/start") || text.startsWith("/help")) {
         const isOwner = user.id === OWNER_ID;
-        const rows = [
-          [btn("🎮 Open All 12 Games (Inline)", "open_games_help", "success")],
-          [btn("🏆 Top Ranking Leaderboard", "show_rankings", "primary")],
-          [btn("👑 Owner & Bot Info", "show_owner_info", "danger")]
-        ];
-        if (isOwner) {
-          rows.push([btn("📣 Owner Broadcast (Pic/Video/Voice/Msg)", "owner_bc_start", "danger")]);
-          rows.push([btn("📊 Live User Stats", "owner_stats", "primary")]);
-        }
-
         await tg("sendMessage", {
           chat_id: chatId,
-          text: `🎮 **WELCOME TO AMANE GAME HUB (12 GAMES)**
-` +
-                `━━━━━━━━━━━━━━━━━━
-` +
-                `Jekono friend-er DM ba Group-e giye likho:
-` +
-                `• \`@amane_ai\`
-• \`@amane\`
-• \`@game\`
-• \`@amane_loyal_me\`
-
-` +
-                `*(Likhe Send korbe na — upore colorful Help, Top Ranking ar 12-ta Game popup asbe!)*
-
-` +
-                `🏆 Prottek match win korle **+1 Point** pabe!`,
+          text: `🎮 **WELCOME TO AMANE GAME HUB (13 GAMES)**\n` +
+                `━━━━━━━━━━━━━━━━━━\n` +
+                `Open any friend's DM or Group and type:\n` +
+                `• \`@amane_ai\`\n• \`@amane\`\n• \`@game\`\n• \`@amane_loyal_me\`\n\n` +
+                `*(Do not hit Send — tap the Help, Top Ranking, or Game popup card that appears above your keyboard!)*\n\n` +
+                `🏆 Win any match to earn **+1 Point**!`,
           parse_mode: "Markdown",
-          reply_markup: { inline_keyboard: rows }
+          reply_markup: buildMainMenu(isOwner)
         });
         return new Response("OK");
       }
     }
 
     // ========================================================================
-    // 2. INLINE QUERY HANDLER (WORKS FOR @amane_ai_bot, @amane_ai, @amane, @game, @amane_loyal_me)
+    // 2. INLINE QUERY HANDLER
     // ========================================================================
     if (update.inline_query) {
       const iq = update.inline_query;
@@ -551,56 +676,48 @@ Join kore niche **Verify** button-e click koro:`,
 
       const access = await verifyUserAccess(env, user);
       if (!access.ok) {
+        const missingNames = access.missing.map(c => c.username).join(", ");
         await tg("answerInlineQuery", {
           inline_query_id: iq.id,
           results: [{
             type: "article",
             id: "locked",
-            title: "🔒 Bot Start + 3 Channels Join Must!",
-            description: "Click kore age bot start ar @amane_friends join koro",
+            title: "🔒 Bot Start + Force Join Required!",
+            description: !access.started ? "Start @amane_ai_bot first!" : `Remaining to join: ${missingNames}`,
             input_message_content: {
-              message_text: `🔒 **Game Unlock Korte Hole:**
-1️⃣ Bot-ta Start koro
-2️⃣ @amane_friends, @amanefriends & @amane_friends_backup join koro!`,
+              message_text: `🔒 **Unlock All 13 Games:**\nStart the bot first and join the remaining channel(s) below:`,
               parse_mode: "Markdown"
             },
-            reply_markup: forceJoinKeyboard()
+            reply_markup: buildDynamicForceJoinKeyboard(access)
           }],
           cache_time: 0
         });
         return new Response("OK");
       }
 
-      // Build Inline Results: Help Menu + Top Ranking + All 12 Games
+      const channels = await doCall(env, "/channels/get");
+      const chNames = channels.map(c => c.username).join(" | ");
       const results = [];
 
-      // Card 1: Help Menu (Shows Owner @amane_loyal_me & All Games Guide)
+      // Card 1: Help Menu (Shows Owner @amane_loyal_me)
       results.push({
         type: "article",
         id: "menu_help",
         title: "📘 HELP MENU & OWNER INFO",
-        description: "All 12 Games list, rules & Owner details dekhte click koro",
+        description: "Tap to view all 13 games, rules & Owner info",
         input_message_content: {
-          message_text: `📘 **AMANE GAME HUB — HELP MENU**
-` +
-                        `━━━━━━━━━━━━━━━━━━
-` +
-                        `👑 **Owner:** ${OWNER_USERNAME}
-` +
-                        `📢 **Channels:** @amane_friends | @amanefriends | @amane_friends_backup
-
-` +
-                        `🎮 **Available 12 Games:**
-` +
+          message_text: `📘 **AMANE GAME HUB — HELP MENU**\n` +
+                        `━━━━━━━━━━━━━━━━━━\n` +
+                        `👑 **Owner:** ${OWNER_USERNAME}\n` +
+                        `📢 **Channels:** ${chNames}\n\n` +
+                        `🎮 **Available 13 Games:**\n` +
                         GAMES_LIST.map(g => `• ${g.title}`).join("\n") +
-                        `
-
-🏆 Prottek match win korle **+1 Point** pabe!`,
+                        `\n\n🏆 Win any match to earn **+1 Point**!`,
           parse_mode: "Markdown"
         },
         reply_markup: {
           inline_keyboard: [
-            [btn("🎮 Select Any Game (12 Games)", "open_games_help", "success")],
+            [btn("🎮 Select Any Game (13 Games)", "open_games_help", "success")],
             [btn("🏆 Top Ranking", "show_rankings", "primary"), btn("👑 Owner: @amane_loyal_me", "show_owner_info", "danger")]
           ]
         }
@@ -615,19 +732,15 @@ Join kore niche **Verify** button-e click koro:`,
             const favGame = u.gameWins ? Object.entries(u.gameWins).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Multi-Game" : "Multi-Game";
             return `${medal} **${uname}** — **${u.totalWins} Pts** _(${favGame})_`;
           }).join("\n")
-        : "Ekhono keu match jitenni! Prothom match jite #1 hou!";
+        : "No winners yet! Win your first match to claim #1!";
 
       results.push({
         type: "article",
         id: "menu_rank",
         title: "🏆 TOP RANKING LEADERBOARD",
-        description: "Kon game-e ke top ache & sobar points dekho!",
+        description: "View top players, points & best games!",
         input_message_content: {
-          message_text: `🏆 **TOP RANKING LEADERBOARD**
-━━━━━━━━━━━━━━━━━━
-${rankText}
-
-👑 Owner: ${OWNER_USERNAME}`,
+          message_text: `🏆 **TOP RANKING LEADERBOARD**\n━━━━━━━━━━━━━━━━━━\n${rankText}\n\n👑 Owner: ${OWNER_USERNAME}`,
           parse_mode: "Markdown"
         },
         reply_markup: {
@@ -635,7 +748,7 @@ ${rankText}
         }
       });
 
-      // Cards 3..14: All 12 Games (No Owner shown during game!)
+      // Cards 3..15: All 13 Games (Clean UI, no owner shown during gameplay)
       const filteredGames = q
         ? GAMES_LIST.filter(g => g.title.toLowerCase().includes(q) || g.id.includes(q))
         : GAMES_LIST;
@@ -664,7 +777,7 @@ ${rankText}
     }
 
     // ========================================================================
-    // 3. CALLBACK QUERY HANDLER (BUTTON CLICKS IN DM, GROUPS & INLINE)
+    // 3. CALLBACK QUERY HANDLER
     // ========================================================================
     if (update.callback_query) {
       const call = update.callback_query;
@@ -680,36 +793,101 @@ ${rankText}
       if (data === "verify_access") {
         const access = await verifyUserAccess(env, user);
         if (!access.ok) {
+          const leftNames = access.missing.map(c => c.username).join(", ");
           await tg("answerCallbackQuery", {
             callback_query_id: call.id,
-            text: "❌ Ekhono sob channel join ba bot start koro ni!",
+            text: !access.started ? "❌ Please start the bot first!" : `❌ Still not joined: ${leftNames}`,
             show_alert: true
           });
+          if (call.message) {
+            await tg("editMessageReplyMarkup", {
+              chat_id: call.message.chat.id,
+              message_id: call.message.message_id,
+              reply_markup: buildDynamicForceJoinKeyboard(access)
+            });
+          }
           return new Response("OK");
         }
-        await tg("answerCallbackQuery", { callback_query_id: call.id, text: "✅ Verified! Sob 12-ta game unlock hoyeche!" });
+        await tg("answerCallbackQuery", { callback_query_id: call.id, text: "✅ Verified! All 13 games unlocked!" });
         if (call.message) {
-          await tg("sendMessage", {
+          await tg("editMessageText", {
             chat_id: call.message.chat.id,
-            text: "✅ **Access Unlocked!** Ebar je kono friend-er DM-e giye `@amane_ai_bot` likhe 12-ta game khelo!",
-            parse_mode: "Markdown"
+            message_id: call.message.message_id,
+            text: `✅ **ACCESS UNLOCKED!**\n\nNow open any friend's DM and type \`@${BOT_USERNAME}\` to play all 13 games!`,
+            parse_mode: "Markdown",
+            reply_markup: buildMainMenu(user.id === OWNER_ID)
           });
         }
         return new Response("OK");
       }
 
-      // Enforce Force Join on Every Game Click
+      // Enforce Smart Force Join on Every Click
       const access = await verifyUserAccess(env, user);
       if (!access.ok) {
+        const leftNames = access.missing.map(c => c.username).join(", ");
         await tg("answerCallbackQuery", {
           callback_query_id: call.id,
-          text: "🔒 Age @amane_ai_bot start koro ebong @amane_friends, @amanefriends, @amane_friends_backup join koro!",
+          text: !access.started ? `🔒 Start @${BOT_USERNAME} first!` : `🔒 Please join: ${leftNames}`,
           show_alert: true
         });
         return new Response("OK");
       }
 
-      // Menu Buttons: Open 12 Games List
+      // OWNER: Add Channel Prompt
+      if (data === "owner_add_ch" && user.id === OWNER_ID) {
+        await doCall(env, "/state/put", { key: "owner_action", val: "ADD_CHANNEL" });
+        await tg("sendMessage", {
+          chat_id: call.message.chat.id,
+          text: "➕ **ADD FORCE-JOIN CHANNEL**\n\nSend the channel link (`https://t.me/channel`) or `@username` (make sure the bot is Admin there first).\nType `/cancel` to abort:",
+          parse_mode: "Markdown"
+        });
+        await tg("answerCallbackQuery", { callback_query_id: call.id });
+        return new Response("OK");
+      }
+
+      // OWNER: Remove Channel List
+      if (data === "owner_rem_ch" && user.id === OWNER_ID) {
+        const channels = await doCall(env, "/channels/get");
+        const rows = channels.map(c => [btn(`🗑️ Remove ${c.username}`, `del_ch:${c.username}`, "danger")]);
+        rows.push([btn("🔙 Back", "back_main_menu", "primary")]);
+        await tg("editMessageText", {
+          chat_id: call.message.chat.id,
+          message_id: call.message.message_id,
+          text: "🗑️ **MANAGE FORCE-JOIN CHANNELS**\n\nTap a channel below to remove it:",
+          parse_mode: "Markdown",
+          reply_markup: { inline_keyboard: rows }
+        });
+        await tg("answerCallbackQuery", { callback_query_id: call.id });
+        return new Response("OK");
+      }
+
+      if (data.startsWith("del_ch:") && user.id === OWNER_ID) {
+        const chUser = data.split(":")[1];
+        const res = await doCall(env, "/channels/remove", { username: chUser });
+        await tg("answerCallbackQuery", { callback_query_id: call.id, text: `✅ ${chUser} removed!` });
+        const rows = res.channels.map(c => [btn(`🗑️ Remove ${c.username}`, `del_ch:${c.username}`, "danger")]);
+        rows.push([btn("🔙 Back", "back_main_menu", "primary")]);
+        await tg("editMessageReplyMarkup", {
+          chat_id: call.message.chat.id,
+          message_id: call.message.message_id,
+          reply_markup: { inline_keyboard: rows }
+        });
+        return new Response("OK");
+      }
+
+      if (data === "back_main_menu") {
+        await tg("editMessageText", {
+          chat_id: call.message.chat.id,
+          message_id: call.message.message_id,
+          text: `🎮 **AMANE GAME HUB (13 GAMES)**\n👑 Owner: ${OWNER_USERNAME}`,
+          parse_mode: "Markdown",
+          reply_markup: buildMainMenu(user.id === OWNER_ID)
+        });
+        await tg("answerCallbackQuery", { callback_query_id: call.id });
+        return new Response("OK");
+      }
+
+      // Menu Buttons: Open 13 Games List
       if (data === "open_games_help") {
         const kb = [];
         for (let i = 0; i < GAMES_LIST.length; i += 2) {
@@ -720,10 +898,7 @@ ${rankText}
           kb.push(row);
         }
         const payload = {
-          text: `🎮 **SELECT A GAME TO START**
-👑 Owner: ${OWNER_USERNAME}
-
-Nicher je kono game-e click korle ekhanei start hobe:`,
+          text: `🎮 **SELECT A GAME TO START**\n👑 Owner: ${OWNER_USERNAME}\n\nTap any game below to start playing right here:`,
           parse_mode: "Markdown",
           reply_markup: { inline_keyboard: kb }
         };
@@ -736,7 +911,6 @@ Nicher je kono game-e click korle ekhanei start hobe:`,
         return new Response("OK");
       }
 
-      // Launch Selected Game Directly
       if (data.startsWith("launch:")) {
         const gid = data.split(":")[1];
         const msgData = createGameMessage(gid, user);
@@ -749,7 +923,6 @@ Nicher je kono game-e click korle ekhanei start hobe:`,
         return new Response("OK");
       }
 
-      // Show Top Ranking
       if (data === "show_rankings") {
         const topUsers = await doCall(env, "/rankings");
         const rankText = topUsers.length
@@ -759,14 +932,10 @@ Nicher je kono game-e click korle ekhanei start hobe:`,
               const favGame = u.gameWins ? Object.entries(u.gameWins).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Multi-Game" : "Multi-Game";
               return `${medal} **${uname}** — **${u.totalWins} Pts** _(${favGame})_`;
             }).join("\n")
-          : "Ekhono keu match jitenni! Prothom match jite #1 hou!";
+          : "No winners yet! Win your first match to claim #1!";
 
         const payload = {
-          text: `🏆 **TOP RANKING LEADERBOARD**
-━━━━━━━━━━━━━━━━━━
-${rankText}
-
-👑 Owner: ${OWNER_USERNAME}`,
+          text: `🏆 **TOP RANKING LEADERBOARD**\n━━━━━━━━━━━━━━━━━━\n${rankText}\n\n👑 Owner: ${OWNER_USERNAME}`,
           parse_mode: "Markdown",
           reply_markup: {
             inline_keyboard: [
@@ -783,23 +952,20 @@ ${rankText}
         return new Response("OK");
       }
 
-      // Show Owner Info
       if (data === "show_owner_info") {
         await tg("answerCallbackQuery", {
           callback_query_id: call.id,
-          text: `👑 Owner: ${OWNER_USERNAME}
-📢 Join: @amane_friends`,
+          text: `👑 Owner: ${OWNER_USERNAME}\n📢 Channel: @amane_friends`,
           show_alert: true
         });
         return new Response("OK");
       }
 
-      // Owner Broadcast Start & Stats
       if (data === "owner_bc_start" && user.id === OWNER_ID) {
-        await doCall(env, "/state/put", { key: "owner_broadcast", val: "WAITING" });
+        await doCall(env, "/state/put", { key: "owner_action", val: "BROADCAST" });
         await tg("sendMessage", {
           chat_id: call.message.chat.id,
-          text: "📣 **OWNER BROADCAST MODE**\n\nEbar tumi je kono **Text, Photo, Video, Voice, ba Sticker** pathao—seta sob users-er kache chole jabe!\nCancel korte `/cancel` likho.",
+          text: "📣 **OWNER BROADCAST MODE**\n\nSend any **Text, Photo, Video, Voice, or Sticker** now—it will be delivered to all active bot users!\nType `/cancel` to abort.",
           parse_mode: "Markdown"
         });
         await tg("answerCallbackQuery", { callback_query_id: call.id });
@@ -818,7 +984,7 @@ ${rankText}
       }
 
       // ======================================================================
-      // GAMEPLAY ENGINE (ALL 12 GAMES — NO OWNER TEXT DURING MATCH)
+      // GAMEPLAY ENGINE (ALL 13 GAMES IN ENGLISH)
       // ======================================================================
       const matchId = call.inline_message_id || `${call.message.chat.id}_${call.message.message_id}`;
       const stateKey = `match_${matchId}`;
@@ -832,23 +998,233 @@ ${rankText}
         }
       };
 
-      // --- 1. TIC TAC TOE (VS AI) ---
+      // ----------------------------------------------------------------------
+      // GAME 3: TRUTH OR DARE — MULTIPLAYER LOBBY (1 MIN TIMER / CONFIRM + TURNS)
+      // ----------------------------------------------------------------------
+      if (data.startsWith("g_todm:")) {
+        const act = data.split(":")[1];
+
+        // Initialize Lobby if first interaction
+        if (!state || act === "restart") {
+          state = {
+            hostId: user.id,
+            players: [{ id: user.id, first_name: user.first_name, username: user.username || "" }],
+            startedAt: Date.now(),
+            phase: "LOBBY",
+            round: 1,
+            turnIdx: 0,
+            currentChoice: null
+          };
+          await doCall(env, "/state/put", { key: stateKey, val: state });
+          if (act === "restart") {
+            const pList = state.players.map((p, i) => `${i+1}. ${formatTag(p)}`).join("\n");
+            await editBoard(
+              `🎡 **TRUTH OR DARE — MULTIPLAYER LOBBY**\n⏱️ **Join Window:** 1 Minute (or Host can click Confirm)\n\n👥 **Joined Players (1):**\n${pList}\n\n👇 Click **Join Game** below to enter!`,
+              { inline_keyboard: [[btn("🙋‍♂️ Join Game", "g_todm:join", "primary")], [btn("✅ Confirm & Start Round", "g_todm:confirm", "success")]] }
+            );
+            await tg("answerCallbackQuery", { callback_query_id: call.id, text: "New lobby created!" });
+            return new Response("OK");
+          }
+        }
+
+        const elapsedSec = Math.floor((Date.now() - state.startedAt) / 1000);
+        const timeLeft = Math.max(0, 60 - elapsedSec);
+
+        // Player clicks Join
+        if (act === "join") {
+          if (state.phase !== "LOBBY") {
+            await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Game has already started!", show_alert: true });
+            return new Response("OK");
+          }
+          if (timeLeft === 0) {
+            state.phase = "PLAYING";
+          } else {
+            const already = state.players.some(p => p.id === user.id);
+            if (already) {
+              await tg("answerCallbackQuery", { callback_query_id: call.id, text: "✅ You are already in the lobby!" });
+              return new Response("OK");
+            }
+            state.players.push({ id: user.id, first_name: user.first_name, username: user.username || "" });
+            await doCall(env, "/state/put", { key: stateKey, val: state });
+
+            const pList = state.players.map((p, i) => `${i+1}. ${formatTag(p)}`).join("\n");
+            await editBoard(
+              `🎡 **TRUTH OR DARE — MULTIPLAYER LOBBY**\n` +
+              `⏱️ **Time Remaining:** ${timeLeft}s (or click Confirm)\n\n` +
+              `👥 **Joined Players (${state.players.length}):**\n${pList}\n\n` +
+              `👇 Click **Join Game** to enter before timer ends!`,
+              {
+                inline_keyboard: [
+                  [btn("🙋‍♂️ Join Game", "g_todm:join", "primary")],
+                  [btn("✅ Confirm & Start Round", "g_todm:confirm", "success")]
+                ]
+              }
+            );
+            await tg("answerCallbackQuery", { callback_query_id: call.id, text: "🎉 Joined! Waiting for round start..." });
+            return new Response("OK");
+          }
+        }
+
+        // Host clicks Confirm OR 1-Minute Timer Expired
+        if (act === "confirm" || state.phase === "PLAYING") {
+          if (act === "confirm" && user.id !== state.hostId && timeLeft > 0) {
+            await tg("answerCallbackQuery", { callback_query_id: call.id, text: `Only the host can confirm early (${timeLeft}s left)!`, show_alert: true });
+            return new Response("OK");
+          }
+          state.phase = "PLAYING";
+          state.turnIdx = 0;
+          state.round = 1;
+          await doCall(env, "/state/put", { key: stateKey, val: state });
+
+          const curPlayer = state.players[0];
+          const pTag = formatTag(curPlayer);
+          await editBoard(
+            `🎡 **TRUTH OR DARE — ROUND ${state.round}**\n` +
+            `👥 Players: ${state.players.map(formatTag).join(", ")}\n\n` +
+            `🎯 **Current Turn:** ${pTag}\n` +
+            `❓ Hey **${pTag}**, what do you choose — **Truth** or **Dare**?`,
+            {
+              inline_keyboard: [
+                [btn("🔥 Truth", "g_todm:pick_T", "primary"), btn("⚡ Dare", "g_todm:pick_D", "danger")],
+                [btn("⏭️ Skip Turn", "g_todm:next", "success")]
+              ]
+            }
+          );
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Round 1 Started!" });
+          return new Response("OK");
+        }
+
+        // Player Picks Truth or Dare
+        if (act === "pick_T" || act === "pick_D") {
+          const curPlayer = state.players[state.turnIdx];
+          if (user.id !== curPlayer.id) {
+            await tg("answerCallbackQuery", { callback_query_id: call.id, text: `It is ${formatTag(curPlayer)}'s turn!`, show_alert: true });
+            return new Response("OK");
+          }
+          const isTruth = act === "pick_T";
+          const qText = isTruth
+            ? TRUTHS[Math.floor(Math.random() * TRUTHS.length)]
+            : DARES[Math.floor(Math.random() * DARES.length)];
+          const typeLabel = isTruth ? "🔥 TRUTH" : "⚡ DARE";
+          const pTag = formatTag(curPlayer);
+
+          await editBoard(
+            `🎡 **TRUTH OR DARE — ROUND ${state.round}**\n` +
+            `👤 **Player:** ${pTag}\n` +
+            `📌 **Selected:** ${typeLabel}\n\n` +
+            `💬 **Question for ${pTag}:**\n_"${qText}"_\n\n` +
+            `👇 Complete it to earn **+1 Point**, then pass to the next player!`,
+            {
+              inline_keyboard: [
+                [btn("✅ Completed (+1 Pt & Next Turn)", "g_todm:done", "success")],
+                [btn("🔄 Change Question", isTruth ? "g_todm:pick_T" : "g_todm:pick_D", "primary"), btn("⏭️ Skip", "g_todm:next", "danger")]
+              ]
+            }
+          );
+          await tg("answerCallbackQuery", { callback_query_id: call.id });
+          return new Response("OK");
+        }
+
+        // Completed (+1 Point) or Next Turn
+        if (act === "done" || act === "next") {
+          const curPlayer = state.players[state.turnIdx];
+          if (user.id !== curPlayer.id) {
+            await tg("answerCallbackQuery", { callback_query_id: call.id, text: `Only ${formatTag(curPlayer)} can confirm their turn!`, show_alert: true });
+            return new Response("OK");
+          }
+          if (act === "done") {
+            await awardWin(env, curPlayer, "Truth or Dare Multiplayer");
+          }
+          state.turnIdx = (state.turnIdx + 1) % state.players.length;
+          if (state.turnIdx === 0) state.round += 1;
+          await doCall(env, "/state/put", { key: stateKey, val: state });
+
+          const nextPlayer = state.players[state.turnIdx];
+          const nextTag = formatTag(nextPlayer);
+          await editBoard(
+            `🎡 **TRUTH OR DARE — ROUND ${state.round}**\n` +
+            `${act === "done" ? `✅ **${formatTag(curPlayer)}** completed their task (+1 Pt)!\n\n` : ""}` +
+            `🎯 **Next Turn:** ${nextTag}\n` +
+            `❓ **${nextTag}**, choose **Truth** or **Dare**:`,
+            {
+              inline_keyboard: [
+                [btn("🔥 Truth", "g_todm:pick_T", "primary"), btn("⚡ Dare", "g_todm:pick_D", "danger")],
+                [btn("🛑 End Game", "g_todm:restart", "success")]
+              ]
+            }
+          );
+          await tg("answerCallbackQuery", { callback_query_id: call.id });
+          return new Response("OK");
+        }
+      }
+
+      // ----------------------------------------------------------------------
+      // GAME 4: TRUTH OR DARE — VS BOT (AUTOMATIC 100+ QUESTIONS)
+      // ----------------------------------------------------------------------
+      if (data.startsWith("g_todb:")) {
+        const act = data.split(":")[1];
+        const uTag = formatTag(user);
+
+        if (act === "done") {
+          await awardWin(env, user, "Truth or Dare vs Bot");
+          const botAutoType = Math.random() < 0.5 ? "🔥 TRUTH" : "⚡ DARE";
+          const botQ = botAutoType.includes("TRUTH")
+            ? TRUTHS[Math.floor(Math.random() * TRUTHS.length)]
+            : DARES[Math.floor(Math.random() * DARES.length)];
+
+          await editBoard(
+            `🤖 **TRUTH OR DARE — VS BOT**\n` +
+            `🎉 **${uTag}** earned **+1 Point**!\n\n` +
+            `🤖 **Bot's Next Auto-Pick:** ${botAutoType}\n` +
+            `💬 **${uTag}:** _"${botQ}"_`,
+            {
+              inline_keyboard: [
+                [btn("✅ Done (+1 Pt)", "g_todb:done", "success")],
+                [btn("🔥 Next Truth", "g_todb:truth", "primary"), btn("⚡ Next Dare", "g_todb:dare", "danger")]
+              ]
+            }
+          );
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "+1 Point awarded!" });
+          return new Response("OK");
+        }
+
+        const isTruth = act === "truth" || (act === "rand" && Math.random() < 0.5);
+        const qText = isTruth
+          ? TRUTHS[Math.floor(Math.random() * TRUTHS.length)]
+          : DARES[Math.floor(Math.random() * DARES.length)];
+        const label = isTruth ? "🔥 TRUTH" : "⚡ DARE";
+
+        await editBoard(
+          `🤖 **TRUTH OR DARE — VS BOT**\n` +
+          `👤 **Player:** ${uTag} | **Mode:** ${label}\n\n` +
+          `💬 **Bot asks ${uTag}:**\n_"${qText}"_`,
+          {
+            inline_keyboard: [
+              [btn("✅ Completed (+1 Pt)", "g_todb:done", "success")],
+              [btn("🔥 Truth", "g_todb:truth", "primary"), btn("⚡ Dare", "g_todb:dare", "danger"), btn("🎲 Auto", "g_todb:rand", "primary")]
+            ]
+          }
+        );
+        await tg("answerCallbackQuery", { callback_query_id: call.id });
+        return new Response("OK");
+      }
+
+      // ----------------------------------------------------------------------
+      // GAME 1: TIC TAC TOE (VS AI)
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_ttt_ai:")) {
         const act = data.split(":")[1];
         if (!state || act === "restart") {
           state = { board: Array(9).fill(" "), p1: user };
           await doCall(env, "/state/put", { key: stateKey, val: state });
           if (act === "restart") {
-            await editBoard(`🎮 **TIC-TAC-TOE (vs AI)**
-❌ **${user.first_name}**  🆚  ⭕ **AI Bot**
-
-👉 Tomar chal:`, tttKb(state.board, "g_ttt_ai"));
+            await editBoard(`🎮 **TIC-TAC-TOE (vs AI)**\n❌ **${user.first_name}**  🆚  ⭕ **AI Bot**\n\n👉 Your turn:`, tttKb(state.board, "g_ttt_ai"));
             await tg("answerCallbackQuery", { callback_query_id: call.id });
             return new Response("OK");
           }
         }
         if (user.id !== state.p1.id) {
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Eta tomar match noy!" });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "This is not your match!" });
           return new Response("OK");
         }
         const pos = parseInt(act);
@@ -861,43 +1237,38 @@ ${rankText}
           w = tttWinner(state.board);
         }
         await doCall(env, "/state/put", { key: stateKey, val: state });
-        let status = "👉 Tomar chal (❌):";
-        if (w === "X") { status = `🎉 **${state.p1.first_name} Jite Geche! (+1 Pt)**`; await awardWin(env, state.p1, "Tic-Tac-Toe AI"); }
-        else if (w === "O") status = "🤖 **AI Bot Jite Geche!**";
+        let status = "👉 Your turn (❌):";
+        if (w === "X") { status = `🎉 **${state.p1.first_name} Wins! (+1 Pt)**`; await awardWin(env, state.p1, "Tic-Tac-Toe AI"); }
+        else if (w === "O") status = "🤖 **AI Bot Wins!**";
         else if (w === "DRAW") status = "🤝 **Match Draw!**";
-        await editBoard(`🎮 **TIC-TAC-TOE (vs AI)**
-❌ **${state.p1.first_name}**  🆚  ⭕ **AI Bot**
-
-${status}`, tttKb(state.board, "g_ttt_ai", Boolean(w)));
+        await editBoard(`🎮 **TIC-TAC-TOE (vs AI)**\n❌ **${state.p1.first_name}**  🆚  ⭕ **AI Bot**\n\n${status}`, tttKb(state.board, "g_ttt_ai", Boolean(w)));
         await tg("answerCallbackQuery", { callback_query_id: call.id });
         return new Response("OK");
       }
 
-      // --- 2. TIC TAC TOE (1v1 PVP) ---
+      // ----------------------------------------------------------------------
+      // GAME 2: TIC TAC TOE (1v1)
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_ttt_pvp:")) {
         const act = data.split(":")[1];
         if (!state || act === "restart") {
           state = { board: Array(9).fill(" "), p1: user, p2: null, turn: "X" };
           await doCall(env, "/state/put", { key: stateKey, val: state });
           if (act === "restart") {
-            await editBoard(`🎮 **TIC-TAC-TOE (1 vs 1)**
-❌ P1: **${user.first_name}**
-⭕ P2: *Waiting...*
-
-👉 **${user.first_name} (❌)**-er chal:`, tttKb(state.board, "g_ttt_pvp"));
+            await editBoard(`🎮 **TIC-TAC-TOE (1 vs 1)**\n❌ P1: **${user.first_name}**\n⭕ P2: *Waiting...*\n\n👉 **${user.first_name} (❌)**'s turn:`, tttKb(state.board, "g_ttt_pvp"));
             await tg("answerCallbackQuery", { callback_query_id: call.id });
             return new Response("OK");
           }
         }
         if (state.turn === "O" && !state.p2) {
           if (user.id === state.p1.id) {
-            await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Friend-ke click korte dao!", show_alert: true });
+            await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Let your friend make the second move!", show_alert: true });
             return new Response("OK");
           }
           state.p2 = user;
         }
         if ((state.turn === "X" && user.id !== state.p1.id) || (state.turn === "O" && user.id !== state.p2.id)) {
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Ekhon tomar turn noy!" });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "It is not your turn!" });
           return new Response("OK");
         }
         const pos = parseInt(act);
@@ -906,34 +1277,29 @@ ${status}`, tttKb(state.board, "g_ttt_ai", Boolean(w)));
         const w = tttWinner(state.board);
         const p2Name = state.p2 ? state.p2.first_name : "Waiting...";
         let status = "";
-        if (w === "X") { status = `🎉 **${state.p1.first_name} Jite Geche! (+1 Pt)**`; await awardWin(env, state.p1, "Tic-Tac-Toe 1v1"); }
-        else if (w === "O") { status = `🎉 **${state.p2.first_name} Jite Geche! (+1 Pt)**`; await awardWin(env, state.p2, "Tic-Tac-Toe 1v1"); }
+        if (w === "X") { status = `🎉 **${state.p1.first_name} Wins! (+1 Pt)**`; await awardWin(env, state.p1, "Tic-Tac-Toe 1v1"); }
+        else if (w === "O") { status = `🎉 **${state.p2.first_name} Wins! (+1 Pt)**`; await awardWin(env, state.p2, "Tic-Tac-Toe 1v1"); }
         else if (w === "DRAW") status = "🤝 **Match Draw!**";
         else {
           state.turn = state.turn === "X" ? "O" : "X";
-          status = `👉 Ekhon **${state.turn === "X" ? state.p1.first_name : p2Name}**-er chal:`;
+          status = `👉 **${state.turn === "X" ? state.p1.first_name : p2Name}**'s turn:`;
         }
         await doCall(env, "/state/put", { key: stateKey, val: state });
-        await editBoard(`🎮 **TIC-TAC-TOE (1 vs 1)**
-❌ **${state.p1.first_name}**  🆚  ⭕ **${p2Name}**
-
-${status}`, tttKb(state.board, "g_ttt_pvp", Boolean(w)));
+        await editBoard(`🎮 **TIC-TAC-TOE (1 vs 1)**\n❌ **${state.p1.first_name}**  🆚  ⭕ **${p2Name}**\n\n${status}`, tttKb(state.board, "g_ttt_pvp", Boolean(w)));
         await tg("answerCallbackQuery", { callback_query_id: call.id });
         return new Response("OK");
       }
 
-      // --- 3. ROCK PAPER SCISSORS (1v1) ---
+      // ----------------------------------------------------------------------
+      // GAME 5: ROCK PAPER SCISSORS
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_rps:")) {
         const move = data.split(":")[1];
         if (!state || move === "restart") {
           state = { p1: user, m1: null, p2: null, m2: null };
           if (move === "restart") {
             await doCall(env, "/state/put", { key: stateKey, val: state });
-            await editBoard(`✊✋✌️ **ROCK PAPER SCISSORS (1v1)**
-👤 P1: **${user.first_name}**
-👤 P2: *Waiting...*
-
-🔒 Secret Move choose koro:`, {
+            await editBoard(`✊✋✌️ **ROCK PAPER SCISSORS (1v1)**\n👤 P1: **${user.first_name}**\n👤 P2: *Waiting...*\n\n🔒 Choose your secret move:`, {
               inline_keyboard: [[btn("✊ Rock", "g_rps:R", "primary"), btn("✋ Paper", "g_rps:P", "success"), btn("✌️ Scissors", "g_rps:S", "danger")]]
             });
             await tg("answerCallbackQuery", { callback_query_id: call.id });
@@ -944,16 +1310,14 @@ ${status}`, tttKb(state.board, "g_ttt_pvp", Boolean(w)));
           state.p1 = user;
           state.m1 = move;
           await doCall(env, "/state/put", { key: stateKey, val: state });
-          await editBoard(`✊✋✌️ **ROCK PAPER SCISSORS (1v1)**
-✅ **${user.first_name}** Ready!
-⏳ Opponent-er move-er jonno wait korche...`, {
+          await editBoard(`✊✋✌️ **ROCK PAPER SCISSORS (1v1)**\n✅ **${user.first_name}** is Ready!\n⏳ Waiting for opponent's move...`, {
             inline_keyboard: [[btn("✊ Rock", "g_rps:R", "primary"), btn("✋ Paper", "g_rps:P", "success"), btn("✌️ Scissors", "g_rps:S", "danger")]]
           });
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "✅ Tomar move lock hoyeche!" });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "✅ Your move is locked!" });
           return new Response("OK");
         }
         if (user.id === state.p1.id) {
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Tumi agei move diyecho! Friend-ke click korte dao.", show_alert: true });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "You already picked! Let your friend choose.", show_alert: true });
           return new Response("OK");
         }
         state.p2 = user;
@@ -961,26 +1325,23 @@ ${status}`, tttKb(state.board, "g_ttt_pvp", Boolean(w)));
         const names = { R: "✊ Rock", P: "✋ Paper", S: "✌️ Scissors" };
         let resText = "🤝 **Match Draw!**";
         if ((state.m1 === "R" && state.m2 === "S") || (state.m1 === "P" && state.m2 === "R") || (state.m1 === "S" && state.m2 === "P")) {
-          resText = `🎉 **${state.p1.first_name} Jite Geche! (+1 Pt)**`;
+          resText = `🎉 **${state.p1.first_name} Wins! (+1 Pt)**`;
           await awardWin(env, state.p1, "Rock Paper Scissors");
         } else if (state.m1 !== state.m2) {
-          resText = `🎉 **${state.p2.first_name} Jite Geche! (+1 Pt)**`;
+          resText = `🎉 **${state.p2.first_name} Wins! (+1 Pt)**`;
           await awardWin(env, state.p2, "Rock Paper Scissors");
         }
         await doCall(env, "/state/put", { key: stateKey, val: null });
-        await editBoard(`✊✋✌️ **ROCK PAPER SCISSORS — RESULT**
-
-• **${state.p1.first_name}:** ${names[state.m1]}
-• **${state.p2.first_name}:** ${names[state.m2]}
-
-${resText}`, {
+        await editBoard(`✊✋✌️ **ROCK PAPER SCISSORS — RESULT**\n\n• **${state.p1.first_name}:** ${names[state.m1]}\n• **${state.p2.first_name}:** ${names[state.m2]}\n\n${resText}`, {
           inline_keyboard: [[btn("🔄 Play Again", "g_rps:restart", "success")]]
         });
         await tg("answerCallbackQuery", { callback_query_id: call.id });
         return new Response("OK");
       }
 
-      // --- 4. DIAMOND MINES 5x5 (1v1) ---
+      // ----------------------------------------------------------------------
+      // GAME 6: DIAMOND MINES 5x5
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_mines:")) {
         const act = data.split(":")[1];
         if (!state || act === "restart") {
@@ -993,21 +1354,17 @@ ${resText}`, {
           if (act === "restart") {
             const rows = [];
             for (let r=0; r<5; r++) rows.push([0,1,2,3,4].map(c => btn("🟦", `g_mines:${r*5+c}`, "primary")));
-            await editBoard(`💣 **DIAMOND MINES 5x5 (1v1)**
-💎 P1: **${user.first_name}** (0)
-💎 P2: *Waiting...* (0)
-
-👉 **${user.first_name}** box khulo:`, { inline_keyboard: rows });
+            await editBoard(`💣 **DIAMOND MINES 5x5 (1v1)**\n💎 P1: **${user.first_name}** (0)\n💎 P2: *Waiting...* (0)\n\n👉 **${user.first_name}** open a tile:`, { inline_keyboard: rows });
             await tg("answerCallbackQuery", { callback_query_id: call.id });
             return new Response("OK");
           }
         }
         if (state.turn === 2 && !state.p2) {
-          if (user.id === state.p1.id) { await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Friend-ke box khulte dao!" }); return new Response("OK"); }
+          if (user.id === state.p1.id) { await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Let your friend open a tile!" }); return new Response("OK"); }
           state.p2 = user;
         }
         if ((state.turn === 1 && user.id !== state.p1.id) || (state.turn === 2 && user.id !== state.p2.id)) {
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Ekhon tomar chal noy!" });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "It is not your turn!" });
           return new Response("OK");
         }
         const idx = parseInt(act);
@@ -1021,18 +1378,17 @@ ${resText}`, {
         if (found === "💣") {
           over = true;
           const winner = state.turn === 1 ? state.p2 : state.p1;
-          status = `💥 **BOOM! Bomb fete geche!**
-🎉 **${winner ? winner.first_name : "Opponent"} Jite Geche! (+1 Pt)**`;
+          status = `💥 **BOOM! You hit a Bomb!**\n🎉 **${winner ? winner.first_name : "Opponent"} Wins! (+1 Pt)**`;
           if (winner) await awardWin(env, winner, "Diamond Mines");
         } else {
           if (found === "💎") {
             if (state.turn === 1) state.s1++; else state.s2++;
           }
-          if (state.s1 >= 2) { over = true; status = `🎉 **${state.p1.first_name} 2-to Diamond peye Jite Geche! (+1 Pt)**`; await awardWin(env, state.p1, "Diamond Mines"); }
-          else if (state.s2 >= 2) { over = true; status = `🎉 **${state.p2.first_name} 2-to Diamond peye Jite Geche! (+1 Pt)**`; await awardWin(env, state.p2, "Diamond Mines"); }
+          if (state.s1 >= 2) { over = true; status = `🎉 **${state.p1.first_name} found 2 Diamonds & Wins! (+1 Pt)**`; await awardWin(env, state.p1, "Diamond Mines"); }
+          else if (state.s2 >= 2) { over = true; status = `🎉 **${state.p2.first_name} found 2 Diamonds & Wins! (+1 Pt)**`; await awardWin(env, state.p2, "Diamond Mines"); }
           else {
             state.turn = state.turn === 1 ? 2 : 1;
-            status = `👉 Ekhon **${state.turn === 1 ? state.p1.first_name : p2Name}**-er chal:`;
+            status = `👉 **${state.turn === 1 ? state.p1.first_name : p2Name}**'s turn:`;
           }
         }
         await doCall(env, "/state/put", { key: stateKey, val: state });
@@ -1049,15 +1405,14 @@ ${resText}`, {
           rows.push(row);
         }
         if (over) rows.push([btn("🔄 Play Again", "g_mines:restart", "success")]);
-        await editBoard(`💣 **DIAMOND MINES 5x5 (1v1)**
-💎 **${state.p1.first_name}:** ${state.s1}  |  💎 **${p2Name}:** ${state.s2}
-
-${status}`, { inline_keyboard: rows });
+        await editBoard(`💣 **DIAMOND MINES 5x5 (1v1)**\n💎 **${state.p1.first_name}:** ${state.s1}  |  💎 **${p2Name}:** ${state.s2}\n\n${status}`, { inline_keyboard: rows });
         await tg("answerCallbackQuery", { callback_query_id: call.id });
         return new Response("OK");
       }
 
-      // --- 5. CONNECT 4 (5x6 1v1) ---
+      // ----------------------------------------------------------------------
+      // GAME 7: CONNECT 4
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_c4:")) {
         const act = data.split(":")[1];
         if (!state || act === "restart") {
@@ -1066,20 +1421,17 @@ ${status}`, { inline_keyboard: rows });
           if (act === "restart") {
             const kb = [[0,1,2,3,4,5].map(c => btn(`⬇️${c+1}`, `g_c4:${c}`, "primary"))];
             for (let r=0; r<5; r++) kb.push(state.grid.slice(r*6,(r+1)*6).map(x => btn(x, "noop")));
-            await editBoard(`🔴🟡 **CONNECT 4 (1v1)**
-🔴 **${user.first_name}**  🆚  🟡 *Waiting...*
-
-👉 **${user.first_name} (🔴)** column select koro:`, { inline_keyboard: kb });
+            await editBoard(`🔴🟡 **CONNECT 4 (1v1)**\n🔴 **${user.first_name}**  🆚  🟡 *Waiting...*\n\n👉 **${user.first_name} (🔴)** select a column:`, { inline_keyboard: kb });
             await tg("answerCallbackQuery", { callback_query_id: call.id });
             return new Response("OK");
           }
         }
         if (state.turn === "🟡" && !state.p2) {
-          if (user.id === state.p1.id) { await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Friend-ke chal dite dao!" }); return new Response("OK"); }
+          if (user.id === state.p1.id) { await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Let your friend take a turn!" }); return new Response("OK"); }
           state.p2 = user;
         }
         if ((state.turn === "🔴" && user.id !== state.p1.id) || (state.turn === "🟡" && user.id !== state.p2.id)) {
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Ekhon tomar turn noy!" });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "It is not your turn!" });
           return new Response("OK");
         }
         const col = parseInt(act);
@@ -1088,10 +1440,9 @@ ${status}`, { inline_keyboard: rows });
           if (state.grid[r*6 + col] === "⚪") { state.grid[r*6 + col] = state.turn; placedRow = r; break; }
         }
         if (placedRow === -1) {
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Ei column full!" });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "This column is full!" });
           return new Response("OK");
         }
-        // Check 4 in a row
         const checkC4 = (g, sym) => {
           for (let r=0; r<5; r++) for (let c=0; c<6; c++) {
             if (c<=2 && g[r*6+c]===sym && g[r*6+c+1]===sym && g[r*6+c+2]===sym && g[r*6+c+3]===sym) return true;
@@ -1107,28 +1458,27 @@ ${status}`, { inline_keyboard: rows });
         let status = "";
         if (won) {
           const winUser = state.turn === "🔴" ? state.p1 : state.p2;
-          status = `🎉 **${winUser.first_name} (${state.turn}) Jite Geche! (+1 Pt)**`;
+          status = `🎉 **${winUser.first_name} (${state.turn}) Wins! (+1 Pt)**`;
           await awardWin(env, winUser, "Connect 4");
         } else if (draw) {
           status = "🤝 **Match Draw!**";
         } else {
           state.turn = state.turn === "🔴" ? "🟡" : "🔴";
-          status = `👉 Ekhon **${state.turn === "🔴" ? state.p1.first_name : p2Name} (${state.turn})**-er chal:`;
+          status = `👉 **${state.turn === "🔴" ? state.p1.first_name : p2Name} (${state.turn})**'s turn:`;
         }
         await doCall(env, "/state/put", { key: stateKey, val: state });
         const kb = [];
         if (!won && !draw) kb.push([0,1,2,3,4,5].map(c => btn(`⬇️${c+1}`, `g_c4:${c}`, "primary")));
         for (let r=0; r<5; r++) kb.push(state.grid.slice(r*6,(r+1)*6).map(x => btn(x, "noop")));
         if (won || draw) kb.push([btn("🔄 Play Again", "g_c4:restart", "success")]);
-        await editBoard(`🔴🟡 **CONNECT 4 (1v1)**
-🔴 **${state.p1.first_name}**  🆚  🟡 **${p2Name}**
-
-${status}`, { inline_keyboard: kb });
+        await editBoard(`🔴🟡 **CONNECT 4 (1v1)**\n🔴 **${state.p1.first_name}**  🆚  🟡 **${p2Name}**\n\n${status}`, { inline_keyboard: kb });
         await tg("answerCallbackQuery", { callback_query_id: call.id });
         return new Response("OK");
       }
 
-      // --- 6. NUMBER DUEL 1-50 (1v1) ---
+      // ----------------------------------------------------------------------
+      // GAME 8: NUMBER DUEL 1-50
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_guess:")) {
         const act = data.split(":")[1];
         if (!state || act === "restart") {
@@ -1136,11 +1486,7 @@ ${status}`, { inline_keyboard: kb });
           if (act === "restart") {
             await doCall(env, "/state/put", { key: stateKey, val: state });
             const nums = [5, 12, 18, 25, 31, 37, 42, 49];
-            await editBoard(`🔢 **NUMBER DUEL 1-50 (1v1)**
-👤 P1: **${user.first_name}**
-👤 P2: *Waiting...*
-
-🎯 Ekta number choose koro:`, {
+            await editBoard(`🔢 **NUMBER DUEL 1-50 (1v1)**\n👤 P1: **${user.first_name}**\n👤 P2: *Waiting...*\n\n🎯 Pick a number:`, {
               inline_keyboard: [nums.slice(0,4).map(n => btn(`${n}`, `g_guess:${n}`, "primary")), nums.slice(4,8).map(n => btn(`${n}`, `g_guess:${n}`, "success"))]
             });
             await tg("answerCallbackQuery", { callback_query_id: call.id });
@@ -1152,44 +1498,36 @@ ${status}`, { inline_keyboard: kb });
           state.p1 = user;
           state.g1 = num;
           await doCall(env, "/state/put", { key: stateKey, val: state });
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: `✅ Tumi ${num} choose korecho! Opponent-er wait koro.` });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: `✅ You picked ${num}! Waiting for opponent.` });
           return new Response("OK");
         }
         if (user.id === state.p1.id) {
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Friend-ke number choose korte dao!" });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Let your friend pick a number!" });
           return new Response("OK");
         }
         const d1 = Math.abs(state.secret - state.g1);
         const d2 = Math.abs(state.secret - num);
         let res = "🤝 **Exact Tie!**";
-        if (d1 < d2) { res = `🎉 **${state.p1.first_name} Jite Geche! (+1 Pt)**`; await awardWin(env, state.p1, "Number Duel"); }
-        else if (d2 < d1) { res = `🎉 **${user.first_name} Jite Geche! (+1 Pt)**`; await awardWin(env, user, "Number Duel"); }
+        if (d1 < d2) { res = `🎉 **${state.p1.first_name} Wins! (+1 Pt)**`; await awardWin(env, state.p1, "Number Duel"); }
+        else if (d2 < d1) { res = `🎉 **${user.first_name} Wins! (+1 Pt)**`; await awardWin(env, user, "Number Duel"); }
         await doCall(env, "/state/put", { key: stateKey, val: null });
-        await editBoard(`🔢 **NUMBER DUEL — RESULT**
-🎯 Secret Number: **${state.secret}**
-
-• **${state.p1.first_name}:** ${state.g1}
-• **${user.first_name}:** ${num}
-
-${res}`, {
+        await editBoard(`🔢 **NUMBER DUEL — RESULT**\n🎯 Secret Number: **${state.secret}**\n\n• **${state.p1.first_name}:** ${state.g1}\n• **${user.first_name}:** ${num}\n\n${res}`, {
           inline_keyboard: [[btn("🔄 Play Again", "g_guess:restart", "success")]]
         });
         await tg("answerCallbackQuery", { callback_query_id: call.id });
         return new Response("OK");
       }
 
-      // --- 7. LUCKY DICE BATTLE (1v1) ---
+      // ----------------------------------------------------------------------
+      // GAME 9: LUCKY DICE BATTLE
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_dice:")) {
         const act = data.split(":")[1];
         if (!state || act === "restart") {
           state = { p1: user, r1: null };
           if (act === "restart") {
             await doCall(env, "/state/put", { key: stateKey, val: state });
-            await editBoard(`🎲 **LUCKY DICE BATTLE (1v1)**
-👤 P1: **${user.first_name}**
-👤 P2: *Waiting...*
-
-🎲 Dice roll koro:`, {
+            await editBoard(`🎲 **LUCKY DICE BATTLE (1v1)**\n👤 P1: **${user.first_name}**\n👤 P2: *Waiting...*\n\n🎲 Roll your dice:`, {
               inline_keyboard: [[btn("🎲 Roll My Dice!", "g_dice:roll", "success")]]
             });
             await tg("answerCallbackQuery", { callback_query_id: call.id });
@@ -1201,35 +1539,30 @@ ${res}`, {
           state.p1 = user;
           state.r1 = roll;
           await doCall(env, "/state/put", { key: stateKey, val: state });
-          await editBoard(`🎲 **LUCKY DICE BATTLE (1v1)**
-• **${user.first_name}** rolled: **${roll} 🎲**
-• Opponent: *Waiting for roll...*`, {
+          await editBoard(`🎲 **LUCKY DICE BATTLE (1v1)**\n• **${user.first_name}** rolled: **${roll} 🎲**\n• Opponent: *Waiting for roll...*`, {
             inline_keyboard: [[btn("🎲 Roll Opponent Dice!", "g_dice:roll", "primary")]]
           });
           await tg("answerCallbackQuery", { callback_query_id: call.id });
           return new Response("OK");
         }
         if (user.id === state.p1.id) {
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Friend-ke roll korte dao!" });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Let your friend roll!" });
           return new Response("OK");
         }
-        let res = "🤝 **Draw! Same Number!**";
-        if (state.r1 > roll) { res = `🎉 **${state.p1.first_name} Jite Geche! (+1 Pt)**`; await awardWin(env, state.p1, "Dice Battle"); }
-        else if (roll > state.r1) { res = `🎉 **${user.first_name} Jite Geche! (+1 Pt)**`; await awardWin(env, user, "Dice Battle"); }
+        let res = "🤝 **Draw! Same Roll!**";
+        if (state.r1 > roll) { res = `🎉 **${state.p1.first_name} Wins! (+1 Pt)**`; await awardWin(env, state.p1, "Dice Battle"); }
+        else if (roll > state.r1) { res = `🎉 **${user.first_name} Wins! (+1 Pt)**`; await awardWin(env, user, "Dice Battle"); }
         await doCall(env, "/state/put", { key: stateKey, val: null });
-        await editBoard(`🎲 **LUCKY DICE — RESULT**
-
-• **${state.p1.first_name}:** ${state.r1} 🎲
-• **${user.first_name}:** ${roll} 🎲
-
-${res}`, {
+        await editBoard(`🎲 **LUCKY DICE — RESULT**\n\n• **${state.p1.first_name}:** ${state.r1} 🎲\n• **${user.first_name}:** ${roll} 🎲\n\n${res}`, {
           inline_keyboard: [[btn("🔄 Roll Again", "g_dice:restart", "success")]]
         });
         await tg("answerCallbackQuery", { callback_query_id: call.id });
         return new Response("OK");
       }
 
-      // --- 8. FAST MATH DUEL ---
+      // ----------------------------------------------------------------------
+      // GAME 10: FAST MATH DUEL
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_math:")) {
         const [, chosen, ans] = data.split(":");
         if (chosen === "restart") {
@@ -1240,21 +1573,20 @@ ${res}`, {
         }
         if (chosen === ans) {
           await awardWin(env, user, "Fast Math Duel");
-          await editBoard(`⚡ **FAST MATH DUEL — SOLVED!**
-
-🎉 **${user.first_name}** sobar age thik answer (**${ans}**) diyeche!
-➕ **+1 Point** added!`, {
+          await editBoard(`⚡ **FAST MATH DUEL — SOLVED!**\n\n🎉 **${user.first_name}** answered **${ans}** first!\n➕ **+1 Point** added!`, {
             inline_keyboard: [[btn("🔄 Next Question", "g_math:restart:0", "success")]]
           });
         } else {
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "❌ Bhul answer! Abar chesta koro." });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "❌ Wrong answer! Try again." });
           return new Response("OK");
         }
         await tg("answerCallbackQuery", { callback_query_id: call.id });
         return new Response("OK");
       }
 
-      // --- 9. COIN FLIP CLASH (1v1) ---
+      // ----------------------------------------------------------------------
+      // GAME 11: COIN FLIP CLASH
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_flip:")) {
         const pick = data.split(":")[1];
         if (pick === "restart") {
@@ -1266,53 +1598,16 @@ ${res}`, {
         const outcome = Math.random() < 0.5 ? "HEADS" : "TAILS";
         const won = pick === outcome;
         if (won) await awardWin(env, user, "Coin Flip");
-        await editBoard(`🪙 **COIN FLIP RESULT**
-
-👤 **${user.first_name}** picked: **${pick}**
-🪙 Coin landed on: **${outcome}**
-
-${won ? `🎉 **${user.first_name} Jite Geche! (+1 Pt)**` : "😢 **Here Gecho! Abar try koro.**"}`, {
+        await editBoard(`🪙 **COIN FLIP RESULT**\n\n👤 **${user.first_name}** picked: **${pick}**\n🪙 Coin landed on: **${outcome}**\n\n${won ? `🎉 **${user.first_name} Wins! (+1 Pt)**` : "😢 **You Lost! Try again.**"}`, {
           inline_keyboard: [[btn("🔄 Flip Again", "g_flip:restart", "primary")]]
         });
         await tg("answerCallbackQuery", { callback_query_id: call.id });
         return new Response("OK");
       }
 
-      // --- 10. TRUTH OR DARE SPINNER ---
-      if (data.startsWith("g_tod:")) {
-        const act = data.split(":")[1];
-        const tasks = [
-          "🔥 **TRUTH:** Tomar last crush-er naam ki?",
-          "😂 **DARE:** Chat-e tomar ekta funny selfie pathao!",
-          "🔥 **TRUTH:** Telegram-e kar sathe sobcheye beshi kotha bolo?",
-          "⚡ **DARE:** Opponent-ke 'Tumi amar boss' likhe pathao!",
-          "🔥 **TRUTH:** Tomar sobcheye boro secret ki?",
-          "🎤 **DARE:** Ekta 5-second-er voice note-e gaan geye pathao!"
-        ];
-        if (act === "spin") {
-          const task = tasks[Math.floor(Math.random()*tasks.length)];
-          await editBoard(`🎡 **TRUTH OR DARE SPINNER**
-🎯 Selected Player: **${user.first_name}**
-
-${task}`, {
-            inline_keyboard: [[
-              btn("🍾 Spin Again", "g_tod:spin", "primary"),
-              btn("✅ Task Done (+1 Pt)", "g_tod:done", "success")
-            ]]
-          });
-        } else if (act === "done") {
-          await awardWin(env, user, "Truth or Dare");
-          await editBoard(`🎡 **TRUTH OR DARE — COMPLETED!**
-
-🎉 **${user.first_name}** task complete kore **+1 Point** jite niyeche!`, {
-            inline_keyboard: [[btn("🍾 Next Spin", "g_tod:spin", "success")]]
-          });
-        }
-        await tg("answerCallbackQuery", { callback_query_id: call.id });
-        return new Response("OK");
-      }
-
-      // --- 11. HIGH-LOW CARD (VS AI) ---
+      // ----------------------------------------------------------------------
+      // GAME 12: HIGH-LOW CARD (VS AI)
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_hl:")) {
         const [, dir, prevStr, streakStr] = data.split(":");
         if (dir === "restart") {
@@ -1327,48 +1622,33 @@ ${task}`, {
         if (next === prev) next = prev < 13 ? prev + 1 : prev - 1;
         const correct = (dir === "H" && next > prev) || (dir === "L" && next < prev);
         if (!correct) {
-          await editBoard(`🃏 **HIGH-LOW CARD — GAME OVER**
-
-🎴 Previous: **[ ${prev} ]** ➡️ Next: **[ ${next} ]**
-❌ Bhul guess! Streak: **${streak}/3**`, {
+          await editBoard(`🃏 **HIGH-LOW CARD — GAME OVER**\n\n🎴 Previous: **[ ${prev} ]** ➡️ Next: **[ ${next} ]**\n❌ Wrong guess! Streak: **${streak}/3**`, {
             inline_keyboard: [[btn("🔄 Try Again", "g_hl:restart:0:0", "danger")]]
           });
         } else if (streak + 1 >= 3) {
           await awardWin(env, user, "High-Low Card");
-          await editBoard(`🃏 **HIGH-LOW CARD — CHAMPION!**
-
-🎴 Final Card: **[ ${next} ]** (Streak **3/3**)
-🎉 **${user.first_name} Jite Geche! (+1 Pt)**`, {
+          await editBoard(`🃏 **HIGH-LOW CARD — CHAMPION!**\n\n🎴 Final Card: **[ ${next} ]** (Streak **3/3**)\n🎉 **${user.first_name} Wins! (+1 Pt)**`, {
             inline_keyboard: [[btn("🔄 Play Again", "g_hl:restart:0:0", "success")]]
           });
         } else {
-          await editBoard(`🃏 **HIGH-LOW CARD (vs AI)**
-👤 Player: **${user.first_name}** | Streak: **${streak+1}/3**
-
-✅ Thik! Current Card: **[ ${next} ]**
-Poroborti card ki Boro (High) naki Choto (Low)?`, {
-            inline_keyboard: [[
-              btn("⬆️ Higher", `g_hl:H:${next}:${streak+1}`, "success"),
-              btn("⬇️ Lower", `g_hl:L:${next}:${streak+1}`, "danger")
-            ]]
+          await editBoard(`🃏 **HIGH-LOW CARD (vs AI)**\n👤 Player: **${user.first_name}** | Streak: **${streak+1}/3**\n\n✅ Correct! Current Card: **[ ${next} ]**\nWill the next card be Higher or Lower?`, {
+            inline_keyboard: [[btn("⬆️ Higher", `g_hl:H:${next}:${streak+1}`, "success"), btn("⬇️ Lower", `g_hl:L:${next}:${streak+1}`, "danger")]]
           });
         }
         await tg("answerCallbackQuery", { callback_query_id: call.id });
         return new Response("OK");
       }
 
-      // --- 12. PENALTY SHOOTOUT (1v1) ---
+      // ----------------------------------------------------------------------
+      // GAME 13: PENALTY SHOOTOUT
+      // ----------------------------------------------------------------------
       if (data.startsWith("g_pen:")) {
         const dir = data.split(":")[1];
         if (!state || dir === "restart") {
           state = { striker: user, shot: null };
           if (dir === "restart") {
             await doCall(env, "/state/put", { key: stateKey, val: state });
-            await editBoard(`⚽ **PENALTY SHOOTOUT (1v1)**
-👟 Striker: **${user.first_name}**
-🧤 Keeper: *Waiting...*
-
-🎯 Striker kon dike kick korbe?`, {
+            await editBoard(`⚽ **PENALTY SHOOTOUT (1v1)**\n👟 Striker: **${user.first_name}**\n🧤 Keeper: *Waiting...*\n\n🎯 Striker, choose where to shoot:`, {
               inline_keyboard: [[btn("⬅️ Left", "g_pen:L", "primary"), btn("⬆️ Center", "g_pen:C", "success"), btn("➡️ Right", "g_pen:R", "danger")]]
             });
             await tg("answerCallbackQuery", { callback_query_id: call.id });
@@ -1380,28 +1660,21 @@ Poroborti card ki Boro (High) naki Choto (Low)?`, {
           state.striker = user;
           state.shot = dir;
           await doCall(env, "/state/put", { key: stateKey, val: state });
-          await editBoard(`⚽ **PENALTY SHOOTOUT (1v1)**
-👟 Striker **${user.first_name}** shot lock koreche!
-🧤 Ebar Goalkeeper kon dike dive debe?`, {
+          await editBoard(`⚽ **PENALTY SHOOTOUT (1v1)**\n👟 Striker **${user.first_name}** locked in the shot!\n🧤 Goalkeeper, choose which way to dive:`, {
             inline_keyboard: [[btn("⬅️ Dive Left", "g_pen:L", "primary"), btn("⬆️ Stay Center", "g_pen:C", "success"), btn("➡️ Dive Right", "g_pen:R", "danger")]]
           });
           await tg("answerCallbackQuery", { callback_query_id: call.id, text: "⚽ Shot locked!" });
           return new Response("OK");
         }
         if (user.id === state.striker.id) {
-          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Friend-ke Goalkeeper hote dao!" });
+          await tg("answerCallbackQuery", { callback_query_id: call.id, text: "Let your friend be the Goalkeeper!" });
           return new Response("OK");
         }
         const saved = state.shot === dir;
         const winner = saved ? user : state.striker;
         await awardWin(env, winner, "Penalty Shootout");
         await doCall(env, "/state/put", { key: stateKey, val: null });
-        await editBoard(`⚽ **PENALTY SHOOTOUT — RESULT**
-
-👟 **${state.striker.first_name}** shot: **${labels[state.shot]}**
-🧤 **${user.first_name}** dive: **${labels[dir]}**
-
-${saved ? `🧤 **WHAT A SAVE!** 🎉 **${user.first_name} Jite Geche! (+1 Pt)**` : `⚽ **GOOOAAAL!** 🎉 **${state.striker.first_name} Jite Geche! (+1 Pt)**`}`, {
+        await editBoard(`⚽ **PENALTY SHOOTOUT — RESULT**\n\n👟 **${state.striker.first_name}** shot: **${labels[state.shot]}**\n🧤 **${user.first_name}** dived: **${labels[dir]}**\n\n${saved ? `🧤 **WHAT A SAVE!** 🎉 **${user.first_name} Wins! (+1 Pt)**` : `⚽ **GOOOAAAL!** 🎉 **${state.striker.first_name} Wins! (+1 Pt)**`}`, {
           inline_keyboard: [[btn("🔄 Rematch", "g_pen:restart", "success")]]
         });
         await tg("answerCallbackQuery", { callback_query_id: call.id });
