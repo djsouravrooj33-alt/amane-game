@@ -140,13 +140,13 @@ const DARES = [
 // ============================================================================
 function btn(text, data, style = null) {
   const b = { text, callback_data: data };
-  if (style) b.style = style; // "danger" (red) | "primary" (blue) | "success" (green)
+  // style removed for inline compatibility // "danger" (red) | "primary" (blue) | "success" (green)
   return b;
 }
 
 function urlBtn(text, url, style = "primary") {
   const b = { text, url };
-  if (style) b.style = style;
+  // style removed for inline compatibility
   return b;
 }
 
@@ -771,7 +771,9 @@ export default {
       await tg("answerInlineQuery", {
         inline_query_id: iq.id,
         results: results.slice(0, 15),
-        cache_time: 0
+        cache_time: 0,
+        switch_pm_text: "📘 Help & Open All 13 Games Menu",
+        switch_pm_parameter: "help"
       });
       return new Response("OK");
     }
