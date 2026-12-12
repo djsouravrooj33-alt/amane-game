@@ -172,7 +172,7 @@ function urlBtn(text, url, style = "primary") {
 
 // Telegram API allows custom button `style` in sendMessage / editMessageText,
 // but rejects `style` inside answerInlineQuery preview articles.
-function (markup) {
+function sanitizeInlineMarkup(markup) {
   if (!markup || !markup.inline_keyboard) return markup;
   return {
     inline_keyboard: markup.inline_keyboard.map(row =>
