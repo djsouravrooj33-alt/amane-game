@@ -172,7 +172,7 @@ function urlBtn(text, url, style = "primary") {
 
 // Telegram API allows custom button `style` in sendMessage / editMessageText,
 // but rejects `style` inside answerInlineQuery preview articles.
-function sanitizeInlineMarkup(markup) {
+function (markup) {
   if (!markup || !markup.inline_keyboard) return markup;
   return {
     inline_keyboard: markup.inline_keyboard.map(row =>
@@ -957,7 +957,7 @@ export default {
               message_text: `🔒 **Unlock All 23 Games:**\nStart @${BOT_USERNAME} and join the required channels:`,
               parse_mode: "Markdown"
             },
-            reply_markup: sanitizeInlineMarkup(buildDynamicForceJoinKeyboard(access))
+            reply_markup: (buildDynamicForceJoinKeyboard(access))
           }],
           button: { text: "🔒 Unlock Bot & Join Channels", start_parameter: "verify" },
           cache_time: 0
@@ -977,7 +977,7 @@ export default {
           message_text: "🎮 **AMANE 23-GAME HUB — SELECT A GAME**\n━━━━━━━━━━━━━━━━━━\nTap any game below to start playing immediately:",
           parse_mode: "Markdown"
         },
-        reply_markup: sanitizeInlineMarkup(buildGamesPageKeyboard(0))
+        reply_markup: (buildGamesPageKeyboard(0))
       });
 
       const filtered = q
@@ -995,7 +995,7 @@ export default {
             message_text: msgData.text,
             parse_mode: "Markdown"
           },
-          reply_markup: sanitizeInlineMarkup(msgData.reply_markup)
+          reply_markup: (msgData.reply_markup)
         });
       }
 
